@@ -11,6 +11,8 @@ export type DifficultyId = "Normal" | "Hard" | "Extreme" | "Nightmare";
 
 export type AttackMode = "basic" | "skill" | "ult" | "equation";
 
+export type TabId = "battle" | "gather" | "maps" | "chars" | "equations" | "bank";
+
 export interface DifficultyConfig {
   id: DifficultyId;
   label: string;
@@ -106,8 +108,14 @@ export interface ChemistryQuestion {
   answerIndex: number;
 }
 
+export interface AuthActionResult {
+  ok: boolean;
+  message: string;
+  username: string;
+}
+
 export interface GameEngineState {
-  activeTab: "battle" | "gather" | "maps" | "chars" | "equations" | "bank";
+  activeTab: TabId;
   currentUser: string;
   profiles: Record<string, PlayerProfile>;
   enemyHp: number;
@@ -116,8 +124,8 @@ export interface GameEngineState {
   logs: string[];
 }
 
-export const STORAGE_KEY = "CHEM_QUEST_MULTI_PROFILE_TS_V1";
-export const ACTIVE_USER_KEY = "CHEM_QUEST_ACTIVE_USER_TS_V1";
+export const STORAGE_KEY = "CHEM_QUEST_MULTI_PROFILE_TS_V2";
+export const ACTIVE_USER_KEY = "CHEM_QUEST_ACTIVE_USER_TS_V2";
 export const MAX_LIFESTEAL = 0.5;
 
 export const RARITIES: readonly Rarity[] = [
@@ -392,7 +400,7 @@ export function createDefaultProfile(username: string): PlayerProfile {
 export class ChemQuestEngine {
   public state: GameEngineState;
 
-  constructor(initialUser = "Player1") {
+  constructor(initialUser = "Creator") {
     this.state = {
       activeTab: "battle",
       currentUser: initialUser,
@@ -431,7 +439,7 @@ export class ChemQuestEngine {
         this.state.currentUser = savedUser;
       }
     } catch {
-      // Bỏ qua lỗi môi trường không hỗ trợ localStorage
+      // Bỏ qua lỗi khi không khả dụng localStorage
     }
 
     if (!this.state.profiles[this.state.currentUser]) {
@@ -445,7 +453,7 @@ export class ChemQuestEngine {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state.profiles));
       localStorage.setItem(ACTIVE_USER_KEY, this.state.currentUser);
     } catch {
-      // Bỏ qua lỗi môi trường không hỗ trợ localStorage
+      // Bỏ qua lỗi khi không khả dụng localStorage
     }
   }
 
@@ -454,6 +462,42 @@ export class ChemQuestEngine {
       this.state.profiles[this.state.currentUser] = createDefaultProfile(this.state.currentUser);
     }
     return this.state.profiles[this.state.currentUser];
+  }
+
+  public loginAccount(rawUsername: string): AuthActionResult {
+    const targetName = rawUsername.trim() || this.state.currentUser || "Creator";
+    if (!this.state.profiles[targetName]) {
+      this.state.profiles[targetName] = createDefaultProfile(targetName);
+    }
+    this.state.currentUser = targetName;
+    const p = this.getProfile();
+    const st = this.computePlayerCombatStats(p);
+    this.state.playerHp = st.maxHp;
+    this.syncEnemyHp(p, true);
+    this.pushLog(`Đã đăng nhập tài khoản ${targetName}.`);
+    this.saveToStorage();
+    return {
+      ok: true,
+      message: `Đã đăng nhập tài khoản "${targetName}".`,
+      username: targetName,
+    };
+  }
+
+  public registerAccount(rawUsername: string): AuthActionResult {
+    const cleanName = rawUsername.trim() || `Player_${Object.keys(this.state.profiles).length + 1}`;
+    this.state.profiles[cleanName] = createDefaultProfile(cleanName);
+    this.state.currentUser = cleanName;
+    const p = this.getProfile();
+    const st = this.computePlayerCombatStats(p);
+    this.state.playerHp = st.maxHp;
+    this.syncEnemyHp(p, true);
+    this.pushLog(`Đã đăng ký tài khoản mới ${cleanName}.`);
+    this.saveToStorage();
+    return {
+      ok: true,
+      message: `Đã tạo và chuyển sang tài khoản "${cleanName}".`,
+      username: cleanName,
+    };
   }
 
   public getDifficultyConfig(p: PlayerProfile): DifficultyConfig {
@@ -546,14 +590,14 @@ export class ChemQuestEngine {
       rawDmg = Math.round(playerStats.atk * 1.0);
     } else if (mode === "skill") {
       if (p.skillCd > 0) {
-        this.pushLog(`⏳ Kỹ năng đang hồi (${p.skillCd} lượt).`);
+        this.pushLog(`Kỹ năng đang hồi (${p.skillCd} lượt).`);
         return;
       }
       rawDmg = Math.round(playerStats.atk * 1.85);
       p.skillCd = playerStats.charObj.skillCdMax;
     } else if (mode === "ult") {
       if (p.ultCharge < playerStats.charObj.ultCdMax) {
-        this.pushLog(`⚡ Tuyệt kỹ chưa đầy (${p.ultCharge}/${playerStats.charObj.ultCdMax} lượt).`);
+        this.pushLog(`Tuyệt kỹ chưa đầy (${p.ultCharge}/${playerStats.charObj.ultCdMax} lượt).`);
         return;
       }
       rawDmg = Math.round(playerStats.atk * 3.1);
@@ -562,12 +606,12 @@ export class ChemQuestEngine {
       const el = ELEMENTS_118.find((x) => x.sym === p.selectedEqSymbol) ?? ELEMENTS_118[0];
       const owned = p.inventory[el.sym] ?? 0;
       if (owned < el.costQty) {
-        this.pushLog(`❌ Thiếu vật liệu ${el.sym} (cần ${el.costQty}, hiện có ${owned}).`);
+        this.pushLog(`Thiếu vật liệu ${el.sym} (cần ${el.costQty}, hiện có ${owned}).`);
         return;
       }
       p.inventory[el.sym] = owned - el.costQty;
       rawDmg = Math.round(playerStats.atk * 1.6 + el.basePower * 4);
-      this.pushLog(`⚗️ Tiêu hao ${el.costQty}x ${el.sym} cho phương trình: ${el.equation}`);
+      this.pushLog(`Tiêu hao ${el.costQty}x ${el.sym} cho phương trình: ${el.equation}`);
     }
 
     if (mode !== "ult") {
@@ -579,13 +623,13 @@ export class ChemQuestEngine {
 
     const dealt = Math.max(25, rawDmg - Math.round(enemyStats.atk * 0.15));
     this.state.enemyHp = Math.max(0, this.state.enemyHp - dealt);
-    this.pushLog(`💥 ${playerStats.charObj.name} gây ${dealt} sát thương lên ${enemyStats.name}.`);
+    this.pushLog(`${playerStats.charObj.name} gây ${dealt} sát thương lên ${enemyStats.name}.`);
 
     if (playerStats.lifesteal > 0) {
       const heal = Math.round(dealt * playerStats.lifesteal);
       this.state.playerHp = Math.min(playerStats.maxHp, this.state.playerHp + heal);
       if (heal > 0) {
-        this.pushLog(`🩸 Hút máu (${Math.round(playerStats.lifesteal * 100)}%): hồi +${heal} HP.`);
+        this.pushLog(`Hút máu (${Math.round(playerStats.lifesteal * 100)}%): hồi +${heal} HP.`);
       }
     }
 
@@ -597,13 +641,13 @@ export class ChemQuestEngine {
 
     const enemyDmg = Math.max(15, Math.round(enemyStats.atk * 0.45) - Math.round(playerStats.def * 0.35));
     this.state.playerHp = Math.max(0, this.state.playerHp - enemyDmg);
-    this.pushLog(`🛡️ ${enemyStats.name} phản công gây ${enemyDmg} sát thương.`);
+    this.pushLog(`${enemyStats.name} phản công gây ${enemyDmg} sát thương.`);
 
     if (this.state.playerHp <= 0) {
       this.state.playerHp = playerStats.maxHp;
       p.skillCd = 0;
       p.ultCharge = 0;
-      this.pushLog(`💫 Bạn gục ngã! Hồi phục toàn bộ HP.`);
+      this.pushLog("Bạn gục ngã! Hồi phục toàn bộ HP.");
     }
 
     this.saveToStorage();
@@ -626,20 +670,20 @@ export class ChemQuestEngine {
         p.inventory[picked.sym] = (p.inventory[picked.sym] ?? 0) + 1;
         drops.push(`${picked.sym} +1`);
       }
-      this.pushLog(`🧪 Thu được vật liệu: ${drops.join(", ")}.`);
+      this.pushLog(`Thu được vật liệu: ${drops.join(", ")}.`);
     }
 
     if (diff.id !== "Normal" && p.unlockedDifficulties.includes(diff.id)) {
       if (Math.random() <= diff.shardChance) {
         p.secretShards += 1;
-        this.pushLog(`🔮 Rớt +1 Mảnh Bí Mật (Secret) từ độ khó ${diff.label}!`);
+        this.pushLog(`Rớt +1 Mảnh Bí Mật (Secret) từ độ khó ${diff.label}.`);
       }
     }
 
     if (enemyStats.isBoss) {
       p.bossDefeated[island.id] = true;
       p.waveIndex = 1;
-      this.pushLog(`👑 Đã hạ Boss ${enemyStats.name}! Mở khóa lối qua đảo tiếp theo.`);
+      this.pushLog(`Đã hạ Boss ${enemyStats.name}! Mở khóa lối qua đảo tiếp theo.`);
 
       const diffIdx = DIFFICULTIES.findIndex((d) => d.id === diff.id);
       if (diffIdx >= 0 && diffIdx < DIFFICULTIES.length - 1) {
@@ -653,16 +697,19 @@ export class ChemQuestEngine {
       if (nextIslandId <= ISLANDS.length && this.isIslandUnlocked(p, nextIslandId)) {
         p.selectedIslandId = nextIslandId;
         p.waveIndex = 1;
-        this.pushLog(`⛵ Tiến sang ${ISLANDS[nextIslandId - 1].name}!`);
+        this.pushLog(`Tiến sang ${ISLANDS[nextIslandId - 1].name}.`);
       }
     } else if (p.waveIndex < 9) {
       p.waveIndex += 1;
     } else {
       p.waveIndex = 10;
-      this.pushLog(`⚠️ Boss ${island.bossName} xuất hiện!`);
+      this.pushLog(`Boss ${island.bossName} xuất hiện!`);
     }
 
-    this.state.playerHp = Math.min(playerStats.maxHp, this.state.playerHp + Math.round(playerStats.maxHp * 0.15));
+    this.state.playerHp = Math.min(
+      playerStats.maxHp,
+      this.state.playerHp + Math.round(playerStats.maxHp * 0.15)
+    );
     this.syncEnemyHp(p, true);
   }
 }
