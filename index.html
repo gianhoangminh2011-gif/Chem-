@@ -1,428 +1,888 @@
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CHEM QUEST — TypeScript RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070d19;
-      --panel: #0e182b;
-      --card: #15223b;
-      --card-hover: #1b2c4c;
-      --border: #263b63;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --cyan: #38bdf8;
-      --indigo: #818cf8;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --pink: #e879f9;
+      --bg-void: #050914;
+      --bg-panel: rgba(11, 20, 38, 0.94);
+      --bg-card: rgba(18, 32, 58, 0.92);
+      --bg-card-hover: rgba(27, 48, 86, 0.98);
+      --bg-input: #070e1c;
+      --border: rgba(56, 189, 248, 0.24);
+      --border-strong: rgba(56, 189, 248, 0.65);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #22c55e;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-pink: #e879f9;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #132340 0%, var(--bg) 60%);
-      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 14% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 12%, rgba(129, 140, 248, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(232, 121, 249, 0.09), transparent 45%),
+        var(--bg-void);
+      color: var(--text-main);
       min-height: 100vh;
       padding: 12px;
-      padding-bottom: 44px;
+      padding-bottom: 54px;
+      line-height: 1.45;
+      overflow-x: hidden;
     }
 
-    .wrap { max-width: 1120px; margin: 0 auto; }
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
 
-    .header {
-      background: rgba(14, 24, 43, 0.92);
+    .top-header {
+      background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 16px;
+      padding: 14px;
       margin-bottom: 12px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .top-row {
+    .header-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #6366f1 60%, #c026d3);
+      display: grid;
+      place-items: center;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .auth-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .auth-controls {
+        width: auto;
+      }
+    }
+
+    .user-pill {
+      background: rgba(56, 189, 248, 0.13);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #e0f2fe;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    select {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-good {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.48);
+      color: #86efac;
+    }
+
+    .btn-good:hover:not(:disabled) {
+      background: rgba(34, 197, 94, 0.26);
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.48);
+      color: #fde68a;
+    }
+
+    .btn-warn:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.26);
+    }
+
+    .btn-secret {
+      background: rgba(232, 121, 249, 0.18);
+      border-color: rgba(232, 121, 249, 0.55);
+      color: #f5d0fe;
+    }
+
+    .btn-secret:hover:not(:disabled) {
+      background: rgba(232, 121, 249, 0.28);
+    }
+
+    .status-banner {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .tab-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .tab-bar {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+    }
+
+    .tab-btn {
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(99, 102, 241, 0.28));
+      color: #ffffff;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 10px; }
-
-    .logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7, #6366f1);
-      display: grid; place-items: center;
-      font-weight: 900; font-size: 15px; color: #fff;
-    }
-
-    .title { font-size: 16px; font-weight: 800; }
-    .sub { font-size: 12px; color: var(--muted); }
-
-    .auth-box {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-    }
-
-    .badge-user {
-      background: var(--card); border: 1px solid var(--border);
-      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    }
-
-    input, select {
-      background: #091120; color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 7px 10px; font-size: 12px;
-    }
-
-    .btn {
-      background: var(--card); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 7px 12px; font-size: 12px; font-weight: 700;
-      cursor: pointer; transition: 0.14s ease;
-    }
-    .btn:hover:not(:disabled) { background: var(--card-hover); border-color: var(--cyan); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; color: #fff; }
-    .btn-good { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
-    .btn-warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
-
-    .toast {
-      font-size: 12px; padding: 7px 10px; border-radius: 8px;
-      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd; display: none;
-    }
-    .toast.show { display: block; }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 8px;
       margin-bottom: 12px;
     }
 
-    .tab {
-      background: var(--panel); color: var(--muted);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 10px; font-size: 12px; font-weight: 700;
-      cursor: pointer; text-align: center;
-    }
-    .tab.active {
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.25), rgba(79, 70, 229, 0.25));
-      color: #fff; border-color: var(--cyan);
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
     }
 
-    .panel {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    .muted {
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
-    .panel-head {
-      display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: space-between; gap: 8px; margin-bottom: 10px;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
     }
 
-    .panel-title { font-size: 15px; font-weight: 800; }
-    .muted { font-size: 12px; color: var(--muted); }
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
 
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px;
-    }
-    .card.active-card { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35); }
-    .card.locked { opacity: 0.68; border-style: dashed; }
-
-    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-
-    .tag {
-      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: rgba(9, 17, 32, 0.8); border: 1px solid var(--border);
-    }
-    .tag-secret { color: #f5d0fe; border-color: var(--pink); background: rgba(232, 121, 249, 0.14); }
-
-    .bar {
-      height: 10px; border-radius: 999px; background: #091120;
-      border: 1px solid var(--border); overflow: hidden; margin-top: 6px;
-    }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); transition: width 0.2s; }
-    .bar-enemy { background: linear-gradient(90deg, #dc2626, #f43f5e); }
-
-    .log {
-      background: #080f1c; border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px; max-height: 190px; overflow-y: auto; font-size: 12px;
-      display: flex; flex-direction: column; gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
 
-    pre.ts-box {
-      background: #070c17; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; font-size: 12px; color: #cbd5e1; overflow-x: auto;
-      max-height: 460px; white-space: pre; line-height: 1.5;
+    .card.selected-card {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
 
-    .hidden { display: none !important; }
+    .card.locked-card {
+      opacity: 0.65;
+      border-style: dashed;
+    }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(7, 14, 28, 0.85);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .chip-weak {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+    }
+
+    .chip-secret {
+      background: rgba(232, 121, 249, 0.16);
+      border-color: rgba(232, 121, 249, 0.55);
+      color: #f5d0fe;
+    }
+
+    .eq-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .eq-quick-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .eq-pill-btn {
+      background: rgba(15, 27, 51, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+
+    .eq-pill-btn:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(25, 45, 82, 0.96);
+    }
+
+    .eq-pill-btn.active-eq {
+      border-color: var(--accent-cyan);
+      background: rgba(2, 132, 199, 0.28);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    .eq-pill-btn.weak-eq {
+      border-color: rgba(244, 63, 94, 0.65);
+    }
+
+    .hp-track {
+      height: 11px;
+      border-radius: 999px;
+      background: #060c18;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 7px;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b 50%, #22c55e);
+      transition: width 0.22s ease;
+    }
+
+    .hp-fill-enemy {
+      background: linear-gradient(90deg, #e11d48, #f97316);
+    }
+
+    .combat-log {
+      background: #060b16;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      max-height: 195px;
+      overflow-y: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ts-code-box {
+      background: #050912;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 480px;
+      white-space: pre;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/typescript@5.6.3/lib/typescript.min.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="header">
-      <div class="top-row">
+  <div class="app-shell">
+    <!-- Top Header & Account Controls -->
+    <header class="top-header">
+      <div class="header-main">
         <div class="brand">
-          <div class="logo">TS</div>
+          <div class="brand-badge">TS</div>
           <div>
-            <div class="title">CHEM QUEST — TypeScript RPG</div>
-            <div class="sub">7 Đảo • Hạ Boss qua đảo • Quái x10 / Boss x20 • Lifesteal max 50% • 118 PT • 1.000 Câu</div>
+            <div class="brand-title">CHEM QUEST — TypeScript RPG</div>
+            <div class="brand-sub">7 Đảo • Hạ Boss qua đảo • Quái x10 / Boss x20 • Lifesteal max 50% • 118 PT • 1.020 Câu (Lớp 6–10)</div>
           </div>
         </div>
 
-        <div class="auth-box">
-          <span class="badge-user" id="lblUser">Tài khoản: -</span>
-          <input type="text" id="txtUsername" placeholder="Tên tài khoản..." style="width:140px;" />
-          <button class="btn btn-primary" id="btnLogin">Log In</button>
-          <button class="btn btn-good" id="btnRegister">Đăng ký</button>
+        <div class="auth-controls">
+          <span class="user-pill" id="lblCurrentUser">Tài khoản: Creator</span>
+          <input type="text" id="txtAccountName" placeholder="Nhập tên tài khoản..." aria-label="Tên tài khoản" style="width:150px;" />
+          <button type="button" class="btn btn-primary" id="btnLogIn">Log In</button>
+          <button type="button" class="btn btn-good" id="btnRegister">Đăng ký</button>
         </div>
       </div>
-      <div class="toast" id="toastBar"></div>
+      <div class="status-banner" id="statusBanner"></div>
     </header>
 
-    <nav class="tabs" id="navTabs">
-      <button class="tab active" data-tab="battle">⚔️ Đấu Trường</button>
-      <button class="tab" data-tab="gather">🧪 Thu Thập & Đảo</button>
-      <button class="tab" data-tab="maps">🗺️ Bản Đồ 7 Đảo</button>
-      <button class="tab" data-tab="chars">🧬 Nhân Vật & Trang Bị</button>
-      <button class="tab" data-tab="equations">⚗️ 118 Phương Trình</button>
-      <button class="tab" data-tab="bank">📚 1.000 Câu Hỏi</button>
-      <button class="tab" data-tab="source">💻 Mã Nguồn .TS</button>
+    <!-- Primary Navigation Tabs -->
+    <nav class="tab-bar" id="mainTabBar" aria-label="Điều hướng chính">
+      <button type="button" class="tab-btn active" data-tab="battle">⚔️ Đấu Trường</button>
+      <button type="button" class="tab-btn" data-tab="gather">🧪 Thu Thập &amp; Đảo</button>
+      <button type="button" class="tab-btn" data-tab="maps">🗺️ Bản Đồ 7 Đảo</button>
+      <button type="button" class="tab-btn" data-tab="chars">🧬 Nhân Vật &amp; Trang Bị</button>
+      <button type="button" class="tab-btn" data-tab="equations">⚗️ 118 Phương Trình</button>
+      <button type="button" class="tab-btn" data-tab="bank">📚 1.020 Câu Hỏi</button>
+      <button type="button" class="tab-btn" data-tab="source">💻 Mã Nguồn .TS</button>
     </nav>
 
-    <!-- ĐẤU TRƯỜNG -->
-    <section id="view-battle" class="panel">
-      <div class="panel-head">
+    <!-- 1. ĐẤU TRƯỜNG -->
+    <section id="tab-battle" class="panel">
+      <div class="panel-header">
         <div>
-          <div class="panel-title" id="battleTitle">Đảo 1: Đảo Khởi Nguyên</div>
-          <div class="muted" id="battleSub">Đợt 1/9 Quái (x10) • Boss cuối đảo (x20) • Phải hạ Boss mới qua đảo</div>
+          <div class="panel-title" id="battleIslandTitle">Đảo 1: Đảo Khởi Nguyên</div>
+          <div class="muted" id="battleWaveDesc">Đợt 1/9 Quái (x10) • Boss đảo (x20) • Hạ Boss đảo hiện tại để mở khóa đảo kế tiếp</div>
         </div>
-        <div class="row">
-          <button class="btn" id="goGatherBtn">🧪 Sang Thu Thập</button>
-          <button class="btn btn-warn" id="resetWaveBtn">🔄 Về Đợt 1</button>
+        <div class="flex-row">
+          <button type="button" class="btn" id="btnToGather">🧪 Thu Thập &amp; Đảo</button>
+          <button type="button" class="btn btn-warn" id="btnResetWave">🔄 Về Đợt 1</button>
         </div>
       </div>
 
-      <div class="pills" id="diffPills"></div>
+      <div class="pill-row" id="difficultyPills"></div>
 
       <div class="grid-2">
+        <!-- Player Combat Card & 118 Chemical Equations Attack -->
         <div class="card">
-          <div class="row">
-            <strong id="pName">Marie Curie (Lv.1)</strong>
-            <span class="tag" id="pLife">Lifesteal: 0% (Max 50%)</span>
+          <div class="flex-row">
+            <strong id="lblPlayerName">Marie Curie (Lv.1)</strong>
+            <span class="chip" id="lblPlayerLifesteal">Lifesteal: 28% (Max 50%)</span>
           </div>
-          <div class="muted" id="pStats">HP: 0/0 • ATK: 0 • DEF: 0</div>
-          <div class="bar"><div class="bar-fill" id="pHpBar" style="width:100%"></div></div>
-
-          <div class="pills">
-            <button class="btn btn-primary" id="atkBasic">⚔️ Đánh Thường</button>
-            <button class="btn btn-warn" id="atkSkill">✨ Kỹ Năng</button>
-            <button class="btn" id="atkUlt">💥 Tuyệt Kỹ</button>
+          <div class="muted" id="lblPlayerStats" style="margin-top:4px;">HP: 0/0 • ATK: 0 • DEF: 0</div>
+          <div class="hp-track">
+            <div class="hp-fill" id="barPlayerHp"></div>
           </div>
 
-          <div class="card" style="background:#0d172a;margin-top:8px;">
-            <div class="row" style="margin-bottom:6px;">
-              <strong>⚗️ Công Kích 118 Phương Trình</strong>
-              <span class="tag" id="eqStatus">-</span>
+          <div class="pill-row">
+            <button type="button" class="btn btn-primary" id="btnAtkBasic">⚔️ Đánh Thường</button>
+            <button type="button" class="btn btn-warn" id="btnAtkSkill">✨ Kỹ Năng</button>
+            <button type="button" class="btn" id="btnAtkUlt">💥 Tuyệt Kỹ</button>
+          </div>
+
+          <div class="card" style="background:rgba(7,14,28,0.9);margin-top:8px;border-color:rgba(56,189,248,0.45);">
+            <div class="flex-row" style="margin-bottom:6px;">
+              <strong>⚗️ Phương Trình Hóa Học Tấn Công (118 Nguyên Tố)</strong>
+              <span class="chip" id="lblEqMaterialBadge">-</span>
             </div>
-            <div class="row" style="margin-bottom:6px;">
-              <input type="text" id="eqSearch" placeholder="Tìm Z hoặc ký hiệu..." style="flex:1;min-width:130px;" />
-              <select id="eqSelect" style="flex:1.4;min-width:170px;"></select>
+            <div class="flex-row" style="margin-bottom:6px;">
+              <input type="text" id="txtEqFilter" placeholder="Tìm Z, ký hiệu, tên, phương trình..." style="flex:1;min-width:120px;" />
+              <select id="selEqSymbol" aria-label="Chọn phương trình hóa học của 118 nguyên tố" style="flex:1.6;min-width:180px;"></select>
             </div>
-            <div class="muted" id="eqInfo" style="margin-bottom:6px;">-</div>
-            <button class="btn btn-good" id="atkEq">🔥 Kích Hoạt Phương Trình</button>
+            <div class="muted" style="margin-bottom:4px;">Chọn nhanh phương trình nguyên tố (★ = Điểm Yếu x1.75):</div>
+            <div class="eq-quick-grid" id="battleEqQuickGrid"></div>
+            <div class="muted" id="lblEqDetail" style="margin-bottom:8px;">-</div>
+            <button type="button" class="btn btn-good" id="btnAtkEquation" style="width:100%;">🔥 Kích Hoạt Phương Trình Hóa Học</button>
           </div>
         </div>
 
+        <!-- Enemy Combat Card & Log -->
         <div class="card">
-          <div class="row">
-            <strong id="eName">Quái Vật</strong>
-            <span class="tag" id="eRole">x10</span>
+          <div class="flex-row">
+            <strong id="lblEnemyName">Quái Vật</strong>
+            <span class="chip" id="lblEnemyMult">x10</span>
           </div>
-          <div class="muted" id="eStats">HP: 0/0 • ATK: 0</div>
-          <div class="bar"><div class="bar-fill bar-enemy" id="eHpBar" style="width:100%"></div></div>
+          <div class="muted" id="lblEnemyStats" style="margin-top:4px;">HP: 0/0 • ATK: 0</div>
+          <div class="hp-track">
+            <div class="hp-fill hp-fill-enemy" id="barEnemyHp"></div>
+          </div>
 
-          <div class="card" style="background:#0d172a;margin-top:8px;">
-            <div class="muted" id="bossGate">-</div>
-            <div class="muted" id="shardGate" style="margin-top:4px;">-</div>
+          <div class="card" style="background:rgba(7,14,28,0.85);margin-top:8px;">
+            <div class="flex-row">
+              <span class="chip chip-weak" id="lblEnemyWeakness">Điểm Yếu Nguyên Tố: -</span>
+              <span class="muted">Đánh đúng điểm yếu: x1.75 SAT</span>
+            </div>
+            <div class="muted" id="lblBossUnlockStatus" style="margin-top:6px;">-</div>
+            <div class="muted" id="lblSecretShardStatus" style="margin-top:4px;">-</div>
           </div>
 
           <div style="margin-top:8px;">
-            <div class="muted" style="margin-bottom:4px;">Nhật ký trận đấu:</div>
-            <div class="log" id="battleLog"></div>
+            <div class="muted" style="margin-bottom:4px;">Nhật ký chiến đấu:</div>
+            <div class="combat-log" id="combatLogBox"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- THU THẬP & ĐẢO -->
-    <section id="view-gather" class="panel hidden">
-      <div class="panel-head">
+    <!-- 2. THU THẬP & ĐẢO -->
+    <section id="tab-gather" class="panel hidden">
+      <div class="panel-header">
         <div>
-          <div class="panel-title">CHEM QUEST — Thế Giới & Nguyên Tố</div>
-          <div class="muted">7 Đảo Nguyên Tố — Đánh bại Boss của đảo hiện tại để mở khóa qua đảo tiếp theo</div>
+          <div class="panel-title">CHEM QUEST — Thu Thập Nguyên Tố &amp; 7 Đảo</div>
+          <div class="muted">Hạ Boss của đảo trước để mở khóa đảo kế tiếp • Khởi đầu 0 nguyên tố trong kho</div>
         </div>
-        <button class="btn btn-primary" id="goBattleBtn">⚔️ Về Đấu Trường</button>
+        <button type="button" class="btn btn-primary" id="btnToBattle">⚔️ Về Đấu Trường</button>
       </div>
 
       <div class="card" style="margin-bottom:10px;">
-        <div class="muted">Tỉ lệ xuất hiện nguyên tố trên đảo (Ultimate hiếm nhất ~0.1%):</div>
-        <div class="pills" id="ratePills"></div>
+        <div class="muted">Tỉ lệ xuất hiện nguyên tố tiêu biểu (nguyên tố Ultimate hiếm ~0.1%):</div>
+        <div class="pill-row" id="dropRateChips"></div>
       </div>
 
-      <div class="panel-head">
-        <div class="panel-title" style="font-size:14px;">7 Đảo Nguyên Tố</div>
-        <div class="row">
-          <input type="text" id="elSearch" placeholder="Tìm nguyên tố..." style="width:150px;" />
-          <select id="gatherQty">
+      <div class="panel-header">
+        <div class="panel-title" style="font-size:14px;">Danh Sách 7 Đảo Nguyên Tố</div>
+        <div class="flex-row">
+          <input type="text" id="txtInvFilter" placeholder="Tìm nguyên tố trong kho..." style="width:165px;" />
+          <select id="selGatherCount">
             <option value="1">Thu thập x1</option>
             <option value="5">Thu thập x5</option>
             <option value="10">Thu thập x10</option>
           </select>
-          <button class="btn btn-good" id="gatherBtn">🧪 Thu Thập</button>
+          <button type="button" class="btn btn-good" id="btnGatherElements">🧪 Thu Thập</button>
         </div>
       </div>
 
-      <div class="pills" id="rarityPills"></div>
-      <div class="grid-2" id="islandList"></div>
+      <div class="pill-row" id="rarityFilterPills"></div>
+      <div class="grid-2" id="gatherIslandGrid"></div>
 
-      <div class="panel-head" style="margin-top:14px;">
-        <div class="panel-title" style="font-size:14px;">Kho Nguyên Tố (118)</div>
-        <span class="tag" id="totalElTag">Tổng: 0</span>
+      <div class="panel-header" style="margin-top:14px;">
+        <div class="panel-title" style="font-size:14px;">Kho Nguyên Tố (118 Nguyên Tố)</div>
+        <span class="chip" id="lblTotalInventory">Tổng: 0</span>
       </div>
-      <div class="grid-4" id="invGrid"></div>
+      <div class="grid-4" id="inventoryGrid"></div>
     </section>
 
-    <!-- BẢN ĐỒ 7 ĐẢO -->
-    <section id="view-maps" class="panel hidden">
-      <div class="panel-head">
-        <div class="panel-title">🗺️ Bản Đồ 7 Đảo</div>
-        <div class="muted">Hạ Boss của đảo hiện tại để mở đường sang đảo kế tiếp</div>
+    <!-- 3. BẢN ĐỒ 7 ĐẢO -->
+    <section id="tab-maps" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">🗺️ Bản Đồ 7 Đảo Nguyên Tố</div>
+          <div class="muted">Lộ trình: Đảo 1 → Đảo 7. Hạ Boss của đảo hiện tại để mở khóa đảo tiếp theo.</div>
+        </div>
       </div>
-      <div class="grid-3" id="mapCards"></div>
+      <div class="grid-3" id="sevenIslandsMapGrid"></div>
     </section>
 
-    <!-- NHÂN VẬT & TRANG BỊ -->
-    <section id="view-chars" class="panel hidden">
-      <div class="panel-head">
-        <div class="panel-title">🧬 4 Nhân Vật</div>
+    <!-- 4. NHÂN VẬT & TRANG BỊ -->
+    <section id="tab-chars" class="panel hidden">
+      <div class="panel-header">
+        <div class="panel-title">🧬 4 Nhân Vật Hóa Học (Khóa / Mở Khóa &amp; Upg)</div>
         <span class="muted">Lifesteal tối đa 50% • Tuyệt kỹ hồi 5–6 lượt</span>
       </div>
-      <div class="grid-2" id="charList"></div>
+      <div class="grid-2" id="charactersGrid"></div>
 
-      <div class="panel-head" style="margin-top:14px;">
-        <div class="panel-title">🛡️ Giáp & Găng Tay (7 Bậc + Secret)</div>
-        <span class="tag tag-secret" id="shardTag">Mảnh Bí Mật: 0</span>
+      <div class="panel-header" style="margin-top:14px;">
+        <div class="panel-title">🛡️ Armor &amp; Glove (Common → Ultimate + Craft Secret từ 3 Mảnh)</div>
+        <span class="chip chip-secret" id="lblSecretShardsCount">Mảnh Bí Mật: 0 (Cần 3 Mảnh/món Secret)</span>
       </div>
-      <div class="grid-2" id="gearList"></div>
+      <div class="grid-2" id="islandGearGrid"></div>
     </section>
 
-    <!-- 118 PHƯƠNG TRÌNH -->
-    <section id="view-equations" class="panel hidden">
-      <div class="panel-head">
-        <div class="panel-title">⚗️ 118 Phương Trình Hóa Học</div>
-        <input type="text" id="catalogSearch" placeholder="Tìm Z, ký hiệu, tên..." style="width:200px;" />
+    <!-- 5. 118 PHƯƠNG TRÌNH HÓA HỌC -->
+    <section id="tab-equations" class="panel hidden">
+      <div class="panel-header">
+        <div class="panel-title">⚗️ Toàn Bộ 118 Phương Trình Hóa Học (Z = 1..118: H → Og)</div>
+        <input type="text" id="txtEqCatalogSearch" placeholder="Tìm Z, ký hiệu, tên, phương trình..." style="width:230px;" />
       </div>
-      <div class="grid-2" id="catalogGrid"></div>
+      <div class="muted" id="lblEqCatalogCount" style="margin-bottom:8px;">-</div>
+      <div class="grid-2" id="equationsCatalogGrid"></div>
     </section>
 
-    <!-- 1.000 CÂU HỎI -->
-    <section id="view-bank" class="panel hidden">
-      <div class="panel-head">
-        <div class="panel-title">📚 Ngân Hàng 1.000 Câu Hỏi Hóa Học</div>
-        <div class="row">
-          <input type="text" id="bankSearch" placeholder="Tìm câu hỏi..." style="width:170px;" />
-          <select id="bankTopic">
+    <!-- 6. NGÂN HÀNG 1.020 CÂU HỎI -->
+    <section id="tab-bank" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">📚 Ngân Hàng 1.020 Câu Hỏi (Lớp 6 – Lớp 10 • Đề Trường → Đề Olympic)</div>
+          <div class="muted">204 câu mỗi lớp (từ Đề Trường đến Đề Olympic) • Chọn A/B/C/D để kiểm tra đáp án &amp; giải thích</div>
+        </div>
+        <div class="flex-row">
+          <input type="text" id="txtBankSearch" placeholder="Tìm câu hỏi, lớp, mức độ..." style="width:170px;" />
+          <select id="selBankGrade">
+            <option value="ALL">Tất cả lớp (6–10)</option>
+            <option value="6">Lớp 6 (204 câu)</option>
+            <option value="7">Lớp 7 (204 câu)</option>
+            <option value="8">Lớp 8 (204 câu)</option>
+            <option value="9">Lớp 9 (204 câu)</option>
+            <option value="10">Lớp 10 (204 câu)</option>
+          </select>
+          <select id="selBankExamTier">
+            <option value="ALL">Tất cả cấp đề</option>
+            <option value="Đề Trường">Đề Trường</option>
+            <option value="Đề Kiểm Tra">Đề Kiểm Tra</option>
+            <option value="Đề HSG">Đề HSG</option>
+            <option value="Đề Olympic">Đề Olympic</option>
+          </select>
+          <select id="selBankTopic">
             <option value="ALL">Tất cả chủ đề</option>
-            <option value="Nguyên tử & Bảng tuần hoàn">Nguyên tử & Bảng tuần hoàn</option>
-            <option value="Liên kết & Phản ứng">Liên kết & Phản ứng</option>
-            <option value="Vô cơ & Kim loại">Vô cơ & Kim loại</option>
-            <option value="Hữu cơ & Nhiệt động">Hữu cơ & Nhiệt động</option>
+            <option value="Tính chất & Hỗn hợp">Tính chất &amp; Hỗn hợp</option>
+            <option value="Nguyên tử & Phản ứng">Nguyên tử &amp; Phản ứng</option>
+            <option value="Oxit, Axit, Bazơ & Muối">Oxit, Axit, Bazơ &amp; Muối</option>
+            <option value="Kim loại & Hữu cơ">Kim loại &amp; Hữu cơ</option>
+            <option value="Cấu tạo nguyên tử & Nhiệt động">Cấu tạo nguyên tử &amp; Nhiệt động</option>
           </select>
         </div>
       </div>
-      <div class="muted" id="bankInfo" style="margin-bottom:8px;">-</div>
-      <div class="grid-2" id="bankList"></div>
+
+      <div class="pill-row" id="bankGradeQuickPills"></div>
+      <div class="muted" id="lblBankSummary" style="margin-bottom:8px;">-</div>
+      <div class="grid-2" id="bankQuestionsGrid"></div>
     </section>
 
-    <!-- MÃ NGUỒN .TS -->
-    <section id="view-source" class="panel hidden">
-      <div class="panel-head">
-        <div class="panel-title">💻 Mã Nguồn TypeScript Đang Chạy</div>
-        <button class="btn btn-primary" id="copyTsBtn">📋 Sao Chép .TS</button>
+    <!-- 7. MÃ NGUỒN .TS -->
+    <section id="tab-source" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">💻 Mã Nguồn TypeScript Đang Chạy</div>
+          <div class="muted">Biên dịch trực tiếp bằng TypeScript Compiler trong trình duyệt</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnCopyTsSource">📋 Sao Chép Mã .TS</button>
       </div>
-      <pre class="ts-box" id="tsSourceCode"></pre>
+      <pre class="ts-code-box" id="preTsSource"></pre>
     </section>
   </div>
 
-  <script type="text/plain" id="ts-program">
+  <!-- Embedded TypeScript Source Code -->
+  <script type="text/plain" id="ts-game-source">
     type Rarity = "Common" | "Uncommon" | "Rare" | "Epic" | "Legend" | "Mythic" | "Ultimate";
     type DifficultyId = "Normal" | "Hard" | "Extreme" | "Nightmare";
     type AttackMode = "basic" | "skill" | "ult" | "equation";
     type TabId = "battle" | "gather" | "maps" | "chars" | "equations" | "bank" | "source";
+    type GradeLevel = 6 | 7 | 8 | 9 | 10;
+    type ExamTier = "Đề Trường" | "Đề Kiểm Tra" | "Đề HSG" | "Đề Olympic";
 
-    interface DifficultyCfg { id: DifficultyId; label: string; mult: number; shardChance: number; }
-    interface IslandCfg { id: number; name: string; groupLabel: string; rarity: Rarity; preview: string[]; bossName: string; baseHp: number; baseAtk: number; }
-    interface ElementCfg { z: number; sym: string; name: string; islandId: number; rarity: Rarity; costQty: number; equation: string; basePower: number; }
-    interface CharCfg { id: "curie" | "lavoisier" | "mendeleev" | "grimm"; name: string; role: string; baseHp: number; baseAtk: number; baseDef: number; lifesteal: number; skillCdMax: number; ultCdMax: number; skillName: string; ultName: string; }
-    interface GearState { armorTier: number; gloveTier: number; secretArmor: boolean; secretGlove: boolean; }
+    interface DifficultyConfig {
+      id: DifficultyId;
+      label: string;
+      mult: number;
+      shardChance: number;
+    }
 
-    interface Profile {
+    interface IslandConfig {
+      id: number;
+      name: string;
+      groupLabel: string;
+      rarity: Rarity;
+      previewSymbols: string[];
+      weaknessSymbols: string[];
+      bossName: string;
+      baseHp: number;
+      baseAtk: number;
+    }
+
+    interface ElementReactionItem {
+      z: number;
+      sym: string;
+      name: string;
+      islandId: number;
+      rarity: Rarity;
+      costQty: number;
+      reactionName: string;
+      equation: string;
+      basePower: number;
+    }
+
+    interface CharacterConfig {
+      id: "curie" | "lavoisier" | "mendeleev" | "grimm";
+      name: string;
+      role: string;
+      baseHp: number;
+      baseAtk: number;
+      baseDef: number;
+      lifesteal: number;
+      skillCdMax: number;
+      ultCdMax: number;
+      skillName: string;
+      ultName: string;
+      upgCostMaterials: number;
+    }
+
+    interface IslandGearState {
+      armorTier: number;
+      gloveTier: number;
+      secretArmor: boolean;
+      secretGlove: boolean;
+    }
+
+    interface PlayerProfile {
       username: string;
       selectedIslandId: number;
-      selectedRarity: "Tất cả" | Rarity;
-      selectedDiff: DifficultyId;
-      activeCharId: CharCfg["id"];
-      selectedEqSym: string;
-      waveIndex: number; // 1..9 Quái thường, 10 Boss
-      unlockedDiffs: DifficultyId[];
+      selectedRarityFilter: "Tất cả" | Rarity;
+      selectedDifficulty: DifficultyId;
+      activeCharId: CharacterConfig["id"];
+      unlockedChars: Record<CharacterConfig["id"], boolean>;
+      selectedEqSymbol: string;
+      waveIndex: number;
+      unlockedDifficulties: DifficultyId[];
       secretShards: number;
       inventory: Record<string, number>;
       bossDefeated: Record<number, boolean>;
-      charLevels: Record<CharCfg["id"], number>;
-      gearByIsland: Record<number, GearState>;
+      charLevels: Record<CharacterConfig["id"], number>;
+      islandGear: Record<number, IslandGearState>;
       skillCd: number;
       ultCharge: number;
     }
 
-    const STORAGE_KEY = "CHEM_QUEST_TS_PREVIEW_V1";
-    const USER_KEY = "CHEM_QUEST_TS_PREVIEW_USER_V1";
-    const MAX_LIFESTEAL = 0.5;
-    const RARITIES: Rarity[] = ["Common", "Uncommon", "Rare", "Epic", "Legend", "Mythic", "Ultimate"];
+    interface ChemistryQuestion {
+      id: number;
+      grade: GradeLevel;
+      examTier: ExamTier;
+      topic: string;
+      question: string;
+      options: [string, string, string, string];
+      answerIndex: number;
+      explanation: string;
+    }
 
-    const DIFFS: DifficultyCfg[] = [
+    const STORAGE_PROFILES_KEY = "CHEM_QUEST_TS_PROFILES_ZERO_START_V1";
+    const STORAGE_ACTIVE_USER_KEY = "CHEM_QUEST_TS_ACTIVE_USER_ZERO_START_V1";
+    const MAX_LIFESTEAL = 0.5;
+    const SECRET_SHARD_COST = 3;
+    const WEAKNESS_MULTIPLIER = 1.75;
+
+    const RARITIES: Rarity[] = [
+      "Common",
+      "Uncommon",
+      "Rare",
+      "Epic",
+      "Legend",
+      "Mythic",
+      "Ultimate",
+    ];
+
+    const GEAR_TIER_NAMES: Record<number, Rarity> = {
+      1: "Common",
+      2: "Uncommon",
+      3: "Rare",
+      4: "Epic",
+      5: "Legend",
+      6: "Mythic",
+      7: "Ultimate",
+    };
+
+    const DIFFICULTIES: DifficultyConfig[] = [
       { id: "Normal", label: "Normal", mult: 1.0, shardChance: 0 },
       { id: "Hard", label: "Hard", mult: 2.2, shardChance: 0.35 },
       { id: "Extreme", label: "Extreme", mult: 4.5, shardChance: 0.65 },
-      { id: "Nightmare", label: "Nightmare", mult: 9.0, shardChance: 1.0 }
+      { id: "Nightmare", label: "Nightmare", mult: 9.0, shardChance: 1.0 },
     ];
 
-    const ISLANDS: IslandCfg[] = [
-      { id: 1, name: "Đảo Khởi Nguyên", groupLabel: "Khởi Nguyên (17 nguyên tố · Đủ 7 độ hiếm)", rarity: "Common", preview: ["H", "O", "P", "He", "F"], bossName: "Chúa Tể Nguyên Thủy", baseHp: 1800, baseAtk: 42 },
-      { id: 2, name: "Đảo Khoáng Vật", groupLabel: "Khoáng Vật (17 nguyên tố · Đủ 7 độ hiếm)", rarity: "Uncommon", preview: ["Ti", "Cu", "V", "Zn", "Rb"], bossName: "Vệ Binh Quặng Titan", baseHp: 4200, baseAtk: 88 },
-      { id: 3, name: "Đảo Tinh Thể", groupLabel: "Tinh Thể (17 nguyên tố · Đủ 7 độ hiếm)", rarity: "Rare", preview: ["Kr", "Tc", "Ru", "Sb", "Rh"], bossName: "Hộ Vệ Tinh Thể Rutheni", baseHp: 9500, baseAtk: 165 },
-      { id: 4, name: "Đảo Cổ Đại", groupLabel: "Cổ Đại (17 nguyên tố · Đủ 7 độ hiếm)", rarity: "Epic", preview: ["La", "Ce", "Tb", "Dy"], bossName: "Cổ Thần Đất Hiếm", baseHp: 21000, baseAtk: 310 },
-      { id: 5, name: "Đảo Kim Cương", groupLabel: "Kim Cương (17 nguyên tố · Đủ 7 độ hiếm)", rarity: "Legend", preview: ["Gd", "Lu", "Hf", "Au", "Hg"], bossName: "Hoàng Đế Kim Cương-Vàng", baseHp: 46000, baseAtk: 580 },
-      { id: 6, name: "Đảo Hư Không", groupLabel: "Hư Không (17 nguyên tố · Đủ 7 độ hiếm)", rarity: "Mythic", preview: ["Pt", "At", "U", "Rn", "Np"], bossName: "Bạo Chúa Hư Không", baseHp: 98000, baseAtk: 1050 },
-      { id: 7, name: "Đảo Tối Thượng", groupLabel: "Tối Thượng (16 nguyên tố · Đủ 7 độ hiếm)", rarity: "Ultimate", preview: ["Es", "Sg", "Nh", "Fm", "Bh"], bossName: "Chúa Tể Oganesson", baseHp: 210000, baseAtk: 1950 }
+    const ISLANDS: IslandConfig[] = [
+      { id: 1, name: "Đảo Khởi Nguyên", groupLabel: "Z = 1..17 (H → Cl • Khởi Nguyên)", rarity: "Common", previewSymbols: ["H", "He", "Li", "C", "O"], weaknessSymbols: ["H", "C", "O", "Na", "Cl"], bossName: "Chúa Tể Nguyên Thủy Hydro-Oxide", baseHp: 1800, baseAtk: 42 },
+      { id: 2, name: "Đảo Khoáng Vật", groupLabel: "Z = 18..34 (Ar → Se • Khoáng Vật)", rarity: "Uncommon", previewSymbols: ["K", "Ca", "Fe", "Cu", "Zn"], weaknessSymbols: ["Fe", "Cu", "Zn", "Ca", "S"], bossName: "Vệ Binh Quặng Đồng-Titan", baseHp: 4200, baseAtk: 88 },
+      { id: 3, name: "Đảo Tinh Thể", groupLabel: "Z = 35..51 (Br → Sb • Tinh Thể)", rarity: "Rare", previewSymbols: ["Br", "Sr", "Ag", "Cd", "Sn"], weaknessSymbols: ["Ag", "Br", "Sn", "I", "Sr"], bossName: "Hộ Vệ Lưới Tinh Thể Rutheni", baseHp: 9500, baseAtk: 165 },
+      { id: 4, name: "Đảo Cổ Đại", groupLabel: "Z = 52..68 (Te → Er • Cổ Đại)", rarity: "Epic", previewSymbols: ["Te", "I", "Ba", "La", "Ce"], weaknessSymbols: ["Ba", "La", "Ce", "Nd", "Eu"], bossName: "Cổ Thần Đất Hiếm Lanthan-Ceri", baseHp: 21000, baseAtk: 310 },
+      { id: 5, name: "Đảo Kim Cương", groupLabel: "Z = 69..85 (Tm → At • Kim Cương)", rarity: "Legend", previewSymbols: ["Tm", "Yb", "W", "Pt", "Au"], weaknessSymbols: ["Au", "Pt", "W", "Hg", "Pb"], bossName: "Hoàng Đế Tinh Thể Kim Cương-Vàng", baseHp: 46000, baseAtk: 580 },
+      { id: 6, name: "Đảo Hư Không", groupLabel: "Z = 86..102 (Rn → No • Hư Không)", rarity: "Mythic", previewSymbols: ["Rn", "Ra", "Th", "U", "Pu"], weaknessSymbols: ["U", "Pu", "Ra", "Th", "Am"], bossName: "Bạo Chúa Phóng Xạ Hư Không", baseHp: 98000, baseAtk: 1050 },
+      { id: 7, name: "Đảo Tối Thượng", groupLabel: "Z = 103..118 (Lr → Og • Tối Thượng)", rarity: "Ultimate", previewSymbols: ["Lr", "Sg", "Bh", "Ts", "Og"], weaknessSymbols: ["Og", "Ts", "Es", "Fm", "Sg"], bossName: "Chúa Tể Oganesson Vĩnh Cửu", baseHp: 210000, baseAtk: 1950 },
     ];
 
-    const SYMS = [
+    const RAW_SYMBOLS: string[] = [
       "H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca",
       "Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn","Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr",
       "Nb","Mo","Tc","Ru","Rh","Pd","Ag","Cd","In","Sn","Sb","Te","I","Xe","Cs","Ba","La","Ce","Pr","Nd",
@@ -431,570 +891,1415 @@
       "Md","No","Lr","Rf","Db","Sg","Bh","Hs","Mt","Ds","Rg","Cn","Nh","Fl","Mc","Lv","Ts","Og"
     ];
 
-    const ELEMENTS: ElementCfg[] = SYMS.map((sym, idx) => {
+    const ELEMENT_NAMES: Record<string, string> = {
+      H:"Hydrogen", He:"Helium", Li:"Lithium", Be:"Beryllium", B:"Boron", C:"Carbon", N:"Nitrogen", O:"Oxygen", F:"Fluorine", Ne:"Neon",
+      Na:"Sodium", Mg:"Magnesium", Al:"Aluminium", Si:"Silicon", P:"Phosphorus", S:"Sulfur", Cl:"Chlorine", Ar:"Argon", K:"Potassium", Ca:"Calcium",
+      Sc:"Scandium", Ti:"Titanium", V:"Vanadium", Cr:"Chromium", Mn:"Manganese", Fe:"Iron", Co:"Cobalt", Ni:"Nickel", Cu:"Copper", Zn:"Zinc",
+      Ga:"Gallium", Ge:"Germanium", As:"Arsenic", Se:"Selenium", Br:"Bromine", Kr:"Krypton", Rb:"Rubidium", Sr:"Strontium", Y:"Yttrium", Zr:"Zirconium",
+      Nb:"Niobium", Mo:"Molybdenum", Tc:"Technetium", Ru:"Ruthenium", Rh:"Rhodium", Pd:"Palladium", Ag:"Silver", Cd:"Cadmium", In:"Indium", Sn:"Tin",
+      Sb:"Antimony", Te:"Tellurium", I:"Iodine", Xe:"Xenon", Cs:"Cesium", Ba:"Barium", La:"Lanthanum", Ce:"Cerium", Pr:"Praseodymium", Nd:"Neodymium",
+      Pm:"Promethium", Sm:"Samarium", Eu:"Europium", Gd:"Gadolinium", Tb:"Terbium", Dy:"Dysprosium", Ho:"Holmium", Er:"Erbium", Tm:"Thulium", Yb:"Ytterbium",
+      Lu:"Lutetium", Hf:"Hafnium", Ta:"Tantalum", W:"Tungsten", Re:"Rhenium", Os:"Osmium", Ir:"Iridium", Pt:"Platinum", Au:"Gold", Hg:"Mercury",
+      Tl:"Thallium", Pb:"Lead", Bi:"Bismuth", Po:"Polonium", At:"Astatine", Rn:"Radon", Fr:"Francium", Ra:"Radium", Ac:"Actinium", Th:"Thorium",
+      Pa:"Protactinium", U:"Uranium", Np:"Neptunium", Pu:"Plutonium", Am:"Americium", Cm:"Curium", Bk:"Berkelium", Cf:"Californium", Es:"Einsteinium", Fm:"Fermium",
+      Md:"Mendelevium", No:"Nobelium", Lr:"Lawrencium", Rf:"Rutherfordium", Db:"Dubnium", Sg:"Seaborgium", Bh:"Bohrium", Hs:"Hassium", Mt:"Meitnerium", Ds:"Darmstadtium",
+      Rg:"Roentgenium", Cn:"Copernicium", Nh:"Nihonium", Fl:"Flerovium", Mc:"Moscovium", Lv:"Livermorium", Ts:"Tennessine", Og:"Oganesson"
+    };
+
+    const SPECIFIC_EQUATIONS: Record<string, { name: string; eq: string }> = {
+      H: { name: "Đốt cháy khí hydrogen trong oxi", eq: "2H2 + O2 -> 2H2O" },
+      He: { name: "Hợp chất helium hydride kích hoạt", eq: "He + H+ -> HeH+" },
+      Li: { name: "Lithium cháy trong khí oxygen", eq: "4Li + O2 -> 2Li2O" },
+      Be: { name: "Beryllium phản ứng với axit clohiđric", eq: "Be + 2HCl -> BeCl2 + H2" },
+      B: { name: "Boron cháy trong oxi tạo bor trioxide", eq: "4B + 3O2 -> 2B2O3" },
+      C: { name: "Đốt cháy hoàn toàn carbon", eq: "C + O2 -> CO2" },
+      N: { name: "Tổng hợp ammonia từ nitrogen và hydrogen", eq: "N2 + 3H2 ⇌ 2NH3" },
+      O: { name: "Phân hủy hydrogen peroxide giải phóng oxi", eq: "2H2O2 -> 2H2O + O2↑" },
+      F: { name: "Fluorine phản ứng mãnh liệt với nước", eq: "2F2 + 2H2O -> 4HF + O2" },
+      Ne: { name: "Hợp chất kích thích neon fluoride", eq: "Ne + F2 -> NeF2 (plasma)" },
+      Na: { name: "Sodium cháy trong khí chlorine", eq: "2Na + Cl2 -> 2NaCl" },
+      Mg: { name: "Magnesium cháy sáng trong oxi", eq: "2Mg + O2 -> 2MgO" },
+      Al: { name: "Nhôm cháy trong khí oxygen", eq: "4Al + 3O2 -> 2Al2O3" },
+      Si: { name: "Silicon phản ứng với fluorine", eq: "Si + 2F2 -> SiF4" },
+      P: { name: "Phosphorus cháy tạo diphosphorus pentoxide", eq: "4P + 5O2 -> 2P2O5" },
+      S: { name: "Lưu huỳnh cháy trong oxi tạo lưu huỳnh đioxit", eq: "S + O2 -> SO2" },
+      Cl: { name: "Chlorine đẩy bromide khỏi dung dịch", eq: "Cl2 + 2NaBr -> 2NaCl + Br2" },
+      Ar: { name: "Hợp chất argon fluorohydride ở nhiệt độ thấp", eq: "Ar + HF -> HArF" },
+      K: { name: "Potassium phản ứng với nước tạo kiềm", eq: "2K + 2H2O -> 2KOH + H2↑" },
+      Ca: { name: "Calcium tác dụng với nước tạo vôi tôi", eq: "Ca + 2H2O -> Ca(OH)2 + H2↑" },
+      Sc: { name: "Scandium tác dụng với axit clohiđric", eq: "2Sc + 6HCl -> 2ScCl3 + 3H2↑" },
+      Ti: { name: "Clo hóa titanium tạo titanium tetrachloride", eq: "Ti + 2Cl2 -> TiCl4" },
+      V: { name: "Vanadium oxi hóa tạo vanadium(V) oxide", eq: "4V + 5O2 -> 2V2O5" },
+      Cr: { name: "Chromium phản ứng với khí chlorine", eq: "2Cr + 3Cl2 -> 2CrCl3" },
+      Mn: { name: "Manganese cháy tạo mangan(II,III) oxide", eq: "3Mn + 2O2 -> Mn3O4" },
+      Fe: { name: "Sắt cháy trong khí oxygen tạo oxit sắt từ", eq: "3Fe + 2O2 -> Fe3O4" },
+      Co: { name: "Cobalt tác dụng với khí chlorine", eq: "2Co + 3Cl2 -> 2CoCl3" },
+      Ni: { name: "Nickel phản ứng với khí chlorine", eq: "Ni + Cl2 -> NiCl2" },
+      Cu: { name: "Đồng đẩy bạc khỏi dung dịch AgNO3", eq: "Cu + 2AgNO3 -> Cu(NO3)2 + 2Ag↓" },
+      Zn: { name: "Kẽm tác dụng với axit clohiđric", eq: "Zn + 2HCl -> ZnCl2 + H2↑" },
+      Ga: { name: "Gallium phản ứng với khí chlorine", eq: "2Ga + 3Cl2 -> 2GaCl3" },
+      Ge: { name: "Germanium oxi hóa tạo germanium dioxide", eq: "Ge + O2 -> GeO2" },
+      As: { name: "Arsenic cháy trong oxi tạo diarsenic trioxide", eq: "4As + 3O2 -> 2As2O3" },
+      Se: { name: "Selenium cháy tạo selenium dioxide", eq: "Se + O2 -> SeO2" },
+      Br: { name: "Bromine tác dụng với phosphorus", eq: "2P + 3Br2 -> 2PBr3" },
+      Kr: { name: "Krypton phản ứng với fluorine tạo KrF2", eq: "Kr + F2 -> KrF2" },
+      Rb: { name: "Rubidium phản ứng mạnh với nước", eq: "2Rb + 2H2O -> 2RbOH + H2↑" },
+      Sr: { name: "Strontium cháy tạo strontium oxide", eq: "2Sr + O2 -> 2SrO" },
+      Y: { name: "Yttrium phản ứng với khí chlorine", eq: "2Y + 3Cl2 -> 2YCl3" },
+      Zr: { name: "Zirconium cháy tạo zirconium dioxide", eq: "Zr + O2 -> ZrO2" },
+      Nb: { name: "Niobium phản ứng với fluorine tạo NbF5", eq: "2Nb + 5F2 -> 2NbF5" },
+      Mo: { name: "Molybdenum oxi hóa tạo molybdenum trioxide", eq: "2Mo + 3O2 -> 2MoO3" },
+      Tc: { name: "Technetium phản ứng với oxi tạo Tc2O7", eq: "4Tc + 7O2 -> 2Tc2O7" },
+      Ru: { name: "Ruthenium oxi hóa tạo ruthenium tetroxide", eq: "Ru + 2O2 -> RuO4" },
+      Rh: { name: "Rhodium phản ứng với khí chlorine", eq: "2Rh + 3Cl2 -> 2RhCl3" },
+      Pd: { name: "Palladium tác dụng với khí chlorine", eq: "Pd + Cl2 -> PdCl2" },
+      Ag: { name: "Bạc tác dụng với lưu huỳnh tạo kết tủa đen", eq: "2Ag + S -> Ag2S" },
+      Cd: { name: "Cadmium cháy tạo cadmium oxide", eq: "2Cd + O2 -> 2CdO" },
+      In: { name: "Indium phản ứng với khí chlorine", eq: "2In + 3Cl2 -> 2InCl3" },
+      Sn: { name: "Thiếc tác dụng với axit clohiđric", eq: "Sn + 2HCl -> SnCl2 + H2↑" },
+      Sb: { name: "Antimony cháy tạo antimony trioxide", eq: "4Sb + 3O2 -> 2Sb2O3" },
+      Te: { name: "Tellurium cháy tạo tellurium dioxide", eq: "Te + O2 -> TeO2" },
+      I: { name: "Iodine tác dụng với nhôm tạo AlI3", eq: "2Al + 3I2 -> 2AlI3" },
+      Xe: { name: "Xenon phản ứng với fluorine tạo XeF4", eq: "Xe + 2F2 -> XeF4" },
+      Cs: { name: "Cesium phản ứng mãnh liệt với nước", eq: "2Cs + 2H2O -> 2CsOH + H2↑" },
+      Ba: { name: "Barium tác dụng với nước tạo dung dịch kiềm", eq: "Ba + 2H2O -> Ba(OH)2 + H2↑" },
+      La: { name: "Lanthanum cháy tạo lanthanum(III) oxide", eq: "4La + 3O2 -> 2La2O3" },
+      Ce: { name: "Cerium cháy tạo cerium(IV) oxide", eq: "Ce + O2 -> CeO2" },
+      Pr: { name: "Praseodymium cháy tạo Pr6O11", eq: "6Pr + 11O2 -> 2Pr6O11" },
+      Nd: { name: "Neodymium cháy tạo neodymium(III) oxide", eq: "4Nd + 3O2 -> 2Nd2O3" },
+      Pm: { name: "Promethium phản ứng với khí chlorine", eq: "2Pm + 3Cl2 -> 2PmCl3" },
+      Sm: { name: "Samarium cháy tạo samarium(III) oxide", eq: "4Sm + 3O2 -> 2Sm2O3" },
+      Eu: { name: "Europium cháy tạo europium(III) oxide", eq: "4Eu + 3O2 -> 2Eu2O3" },
+      Gd: { name: "Gadolinium cháy tạo gadolinium(III) oxide", eq: "4Gd + 3O2 -> 2Gd2O3" },
+      Tb: { name: "Terbium cháy tạo Tb4O7", eq: "4Tb + 7O2 -> Tb4O7" },
+      Dy: { name: "Dysprosium cháy tạo dysprosium(III) oxide", eq: "4Dy + 3O2 -> 2Dy2O3" },
+      Ho: { name: "Holmium cháy tạo holmium(III) oxide", eq: "4Ho + 3O2 -> 2Ho2O3" },
+      Er: { name: "Erbium cháy tạo erbium(III) oxide", eq: "4Er + 3O2 -> 2Er2O3" },
+      Tm: { name: "Thulium cháy tạo thulium(III) oxide", eq: "4Tm + 3O2 -> 2Tm2O3" },
+      Yb: { name: "Ytterbium cháy tạo ytterbium(III) oxide", eq: "4Yb + 3O2 -> 2Yb2O3" },
+      Lu: { name: "Lutetium cháy tạo lutetium(III) oxide", eq: "4Lu + 3O2 -> 2Lu2O3" },
+      Hf: { name: "Hafnium cháy tạo hafnium dioxide", eq: "Hf + O2 -> HfO2" },
+      Ta: { name: "Tantalum oxi hóa tạo tantalum pentoxide", eq: "4Ta + 5O2 -> 2Ta2O5" },
+      W: { name: "Tungsten oxi hóa tạo tungsten trioxide", eq: "2W + 3O2 -> 2WO3" },
+      Re: { name: "Rhenium oxi hóa tạo rhenium heptoxide", eq: "4Re + 7O2 -> 2Re2O7" },
+      Os: { name: "Osmium cháy tạo osmium tetroxide", eq: "Os + 2O2 -> OsO4" },
+      Ir: { name: "Iridium oxi hóa tạo iridium dioxide", eq: "Ir + O2 -> IrO2" },
+      Pt: { name: "Platinum phản ứng với fluorine tạo PtF6", eq: "Pt + 3F2 -> PtF6" },
+      Au: { name: "Hòa tan vàng trong hỗn hợp cường thủy", eq: "Au + HNO3 + 3HCl -> AuCl3 + NO↑ + 2H2O" },
+      Hg: { name: "Thủy ngân phản ứng với lưu huỳnh", eq: "Hg + S -> HgS" },
+      Tl: { name: "Thallium phản ứng với khí chlorine", eq: "2Tl + Cl2 -> 2TlCl" },
+      Pb: { name: "Chì oxi hóa tạo chì(II) oxide", eq: "2Pb + O2 -> 2PbO" },
+      Bi: { name: "Bismuth cháy tạo bismuth(III) oxide", eq: "4Bi + 3O2 -> 2Bi2O3" },
+      Po: { name: "Polonium phản ứng với khí chlorine", eq: "Po + Cl2 -> PoCl2" },
+      At: { name: "Astatine phản ứng với hydrogen tạo HAt", eq: "At2 + H2 -> 2HAt" },
+      Rn: { name: "Radon phản ứng với fluorine tạo RnF2", eq: "Rn + F2 -> RnF2" },
+      Fr: { name: "Francium phản ứng mãnh liệt với nước", eq: "2Fr + 2H2O -> 2FrOH + H2↑" },
+      Ra: { name: "Radium tác dụng với nước tạo Ra(OH)2", eq: "Ra + 2H2O -> Ra(OH)2 + H2↑" },
+      Ac: { name: "Actinium cháy tạo actinium(III) oxide", eq: "4Ac + 3O2 -> 2Ac2O3" },
+      Th: { name: "Thorium cháy tạo thorium dioxide", eq: "Th + O2 -> ThO2" },
+      Pa: { name: "Protactinium phản ứng với oxi tạo Pa2O5", eq: "4Pa + 5O2 -> 2Pa2O5" },
+      U: { name: "Uranium phản ứng với fluorine tạo UF6", eq: "U + 3F2 -> UF6" },
+      Np: { name: "Neptunium phản ứng với khí chlorine", eq: "2Np + 3Cl2 -> 2NpCl3" },
+      Pu: { name: "Plutonium oxi hóa tạo plutonium dioxide", eq: "Pu + O2 -> PuO2" },
+      Am: { name: "Americium phản ứng với khí chlorine", eq: "2Am + 3Cl2 -> 2AmCl3" },
+      Cm: { name: "Curium phản ứng với oxi tạo Cm2O3", eq: "4Cm + 3O2 -> 2Cm2O3" },
+      Bk: { name: "Berkelium phản ứng với khí chlorine", eq: "2Bk + 3Cl2 -> 2BkCl3" },
+      Cf: { name: "Californium phản ứng với oxi tạo Cf2O3", eq: "4Cf + 3O2 -> 2Cf2O3" },
+      Es: { name: "Einsteinium phản ứng với oxi tạo Es2O3", eq: "4Es + 3O2 -> 2Es2O3" },
+      Fm: { name: "Fermium phản ứng với khí chlorine", eq: "Fm + Cl2 -> FmCl2" },
+      Md: { name: "Mendelevium phản ứng với khí chlorine", eq: "Md + Cl2 -> MdCl2" },
+      No: { name: "Nobelium phản ứng với khí chlorine", eq: "No + Cl2 -> NoCl2" },
+      Lr: { name: "Lawrencium phản ứng với khí chlorine", eq: "2Lr + 3Cl2 -> 2LrCl3" },
+      Rf: { name: "Rutherfordium phản ứng với chlorine tạo RfCl4", eq: "Rf + 2Cl2 -> RfCl4" },
+      Db: { name: "Dubnium phản ứng với chlorine tạo DbCl5", eq: "2Db + 5Cl2 -> 2DbCl5" },
+      Sg: { name: "Seaborgium tạo hợp chất hexacarbonyl", eq: "Sg + 6CO -> Sg(CO)6" },
+      Bh: { name: "Bohrium tạo hợp chất oxychloride", eq: "Bh + O2 + HCl -> BhO3Cl + ..." },
+      Hs: { name: "Hassium phản ứng với oxi tạo HsO4", eq: "Hs + 2O2 -> HsO4" },
+      Mt: { name: "Meitnerium tạo hợp chất fluoride", eq: "2Mt + 3F2 -> 2MtF3" },
+      Ds: { name: "Darmstadtium tạo hợp chất fluoride", eq: "Ds + 2F2 -> DsF4" },
+      Rg: { name: "Roentgenium tạo hợp chất fluoride", eq: "2Rg + 3F2 -> 2RgF3" },
+      Cn: { name: "Copernicium tạo hợp chất fluoride", eq: "Cn + F2 -> CnF2" },
+      Nh: { name: "Nihonium tạo hợp chất chloride", eq: "2Nh + Cl2 -> 2NhCl" },
+      Fl: { name: "Flerovium tạo hợp chất fluoride", eq: "Fl + F2 -> FlF2" },
+      Mc: { name: "Moscovium tạo hợp chất chloride", eq: "2Mc + Cl2 -> 2McCl" },
+      Lv: { name: "Livermorium tạo hợp chất hydride", eq: "Lv + H2 -> LvH2" },
+      Ts: { name: "Tennessine tạo hợp chất hydride", eq: "2Ts + H2 -> 2HTs" },
+      Og: { name: "Oganesson tạo hợp chất fluoride", eq: "Og + 2F2 -> OgF4" },
+    };
+
+    const ELEMENTS: ElementReactionItem[] = RAW_SYMBOLS.map((sym, idx) => {
       const z = idx + 1;
       const rIdx = Math.min(6, Math.floor((z - 1) / 17));
       const rarity = RARITIES[rIdx];
-      const costQty = rarity === "Ultimate" ? 1 : (rarity === "Mythic" || rarity === "Legend") ? 2 : 3;
-      return { z, sym, name: sym, islandId: rIdx + 1, rarity, costQty, equation: `${sym} + O2 -> ${sym}O (Z=${z})`, basePower: 140 + z * 18 };
+      const costQty = rarity === "Ultimate" ? 1 : rarity === "Mythic" || rarity === "Legend" ? 2 : 3;
+      const spec = SPECIFIC_EQUATIONS[sym] || {
+        name: `Phản ứng hóa học của ${ELEMENT_NAMES[sym] || sym}`,
+        eq: `${sym} + O2 -> ${sym}O`,
+      };
+      return {
+        z,
+        sym,
+        name: ELEMENT_NAMES[sym] || sym,
+        islandId: rIdx + 1,
+        rarity,
+        costQty,
+        reactionName: spec.name,
+        equation: spec.eq,
+        basePower: 145 + z * 18,
+      };
     });
 
-    const RATE_BADGES = [
+    const DROP_RATE_SAMPLES = [
       { sym: "Gd", pct: "14.86%" }, { sym: "Lu", pct: "16.05%" }, { sym: "Hf", pct: "12.17%" },
       { sym: "Au", pct: "10.49%" }, { sym: "Hg", pct: "8.03%" }, { sym: "Fr", pct: "8.62%" },
       { sym: "Tl", pct: "4.81%" }, { sym: "Ra", pct: "5.19%" }, { sym: "Re", pct: "4.06%" },
       { sym: "Pb", pct: "3.5%" }, { sym: "Ac", pct: "3.78%" }, { sym: "Tm", pct: "2.99%" },
       { sym: "Os", pct: "2.58%" }, { sym: "Bi", pct: "2.79%" }, { sym: "Eu", pct: "0.1%" },
-      { sym: "Yb", pct: "0.1%" }, { sym: "Ir", pct: "0.1%" }
+      { sym: "Yb", pct: "0.1%" }, { sym: "Ir", pct: "0.1%" },
     ];
 
-    const CHARS: CharCfg[] = [
-      { id: "curie", name: "Marie Curie", role: "Phóng Xạ & Hút Máu", baseHp: 1100, baseAtk: 135, baseDef: 55, lifesteal: 0.28, skillCdMax: 2, ultCdMax: 5, skillName: "Tia Radium", ultName: "Bão Poloni" },
-      { id: "lavoisier", name: "Antoine Lavoisier", role: "Bảo Toàn Khối Lượng", baseHp: 1250, baseAtk: 120, baseDef: 75, lifesteal: 0.18, skillCdMax: 2, ultCdMax: 5, skillName: "Nhiệt Oxi", ultName: "Bảo Toàn Tuyệt Đối" },
-      { id: "mendeleev", name: "Dmitri Mendeleev", role: "Chu Kỳ Nguyên Tố", baseHp: 1150, baseAtk: 145, baseDef: 60, lifesteal: 0.22, skillCdMax: 3, ultCdMax: 6, skillName: "Khe Hở Chu Kỳ", ultName: "Trật Tự 118" },
-      { id: "grimm", name: "Hermann Grimm", role: "Hút Máu Cận Chiến", baseHp: 1320, baseAtk: 140, baseDef: 70, lifesteal: 0.45, skillCdMax: 2, ultCdMax: 6, skillName: "Nanh Đỏ", ultName: "Huyết Thực" }
+    const CHARACTERS: CharacterConfig[] = [
+      { id: "curie", name: "Marie Curie", role: "Phóng Xạ & Hút Máu", baseHp: 1100, baseAtk: 135, baseDef: 55, lifesteal: 0.28, skillCdMax: 2, ultCdMax: 5, skillName: "Tia Radium Xuyên Giáp", ultName: "Bão Phóng Xạ Poloni", upgCostMaterials: 2 },
+      { id: "lavoisier", name: "Antoine Lavoisier", role: "Bảo Toàn Khối Lượng", baseHp: 1250, baseAtk: 120, baseDef: 75, lifesteal: 0.18, skillCdMax: 2, ultCdMax: 5, skillName: "Cân Bằng Nhiệt Oxi", ultName: "Định Luật Bảo Toàn Tuyệt Đối", upgCostMaterials: 2 },
+      { id: "mendeleev", name: "Dmitri Mendeleev", role: "Chu Kỳ Nguyên Tố", baseHp: 1150, baseAtk: 145, baseDef: 60, lifesteal: 0.22, skillCdMax: 3, ultCdMax: 6, skillName: "Khe Hở Chu Kỳ", ultName: "Trật Tự 118 Nguyên Tố", upgCostMaterials: 3 },
+      { id: "grimm", name: "Hermann Grimm", role: "Hút Máu Cận Chiến", baseHp: 1320, baseAtk: 140, baseDef: 70, lifesteal: 0.45, skillCdMax: 2, ultCdMax: 6, skillName: "Nanh Tinh Thể Đỏ", ultName: "Huyết Thực Nguyên Tử", upgCostMaterials: 3 },
     ];
 
-    const TOPICS = ["Nguyên tử & Bảng tuần hoàn", "Liên kết & Phản ứng", "Vô cơ & Kim loại", "Hữu cơ & Nhiệt động"];
-    const QUESTIONS = Array.from({ length: 1000 }, (_, i) => {
-      const el = ELEMENTS[i % ELEMENTS.length];
-      const topic = TOPICS[i % TOPICS.length];
-      return {
-        id: i + 1,
-        topic,
-        q: `Câu ${i + 1} [${topic}]: Nguyên tố ${el.sym} có số hiệu nguyên tử Z là bao nhiêu?`,
-        opts: [`Z = ${el.z}`, `Z = ${el.z === 118 ? 117 : el.z + 1}`, `Z = ${el.z === 1 ? 2 : el.z - 1}`, `Z = ${((el.z * 2) % 118) + 1}`],
-        ans: 0
-      };
+    const GRADE_LIST: GradeLevel[] = [6, 7, 8, 9, 10];
+    const EXAM_TIERS: ExamTier[] = ["Đề Trường", "Đề Kiểm Tra", "Đề HSG", "Đề Olympic"];
+
+    const GRADE_BANK_SPECS: Record<
+      GradeLevel,
+      {
+        topic: string;
+        makeItem: (sampleIdx: number, examTier: ExamTier, el: ElementReactionItem) => Omit<ChemistryQuestion, "id" | "grade" | "examTier" | "topic">;
+      }[]
+    > = {
+      6: [
+        {
+          topic: "Tính chất & Hỗn hợp",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 6 #${k + 1}] Hỗn hợp nước và cát tách sơ bộ thuận tiện nhất bằng phương pháp nào (liên hệ ${el.sym})?`,
+            options: ["Lắng và lọc", "Dùng nam châm", "Đun bay hơi nước", "Chiết phân lớp"],
+            answerIndex: 0,
+            explanation: "Cát không tan trong nước nên lắng xuống đáy và được giữ lại trên giấy lọc.",
+          }),
+        },
+        {
+          topic: "Tính chất & Hỗn hợp",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 6 #${k + 1}] Thành phần thể tích lớn nhất trong không khí khô là khí nào (nguyên tố ${el.sym} Z=${el.z})?`,
+            options: ["Nitrogen (~78%)", "Oxygen (~21%)", "Argon (~0,93%)", "Carbon dioxide (~0,03%)"],
+            answerIndex: 0,
+            explanation: "Không khí khô chứa khoảng 78% nitrogen và 21% oxygen theo thể tích.",
+          }),
+        },
+        {
+          topic: "Tính chất & Hỗn hợp",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 6 #${k + 1}] Quá trình chất lỏng chuyển sang thể khí ở bề mặt gọi là gì (tham khảo ${el.sym})?`,
+            options: ["Sự bay hơi", "Sự ngưng tụ", "Sự đông đặc", "Sự nóng chảy"],
+            answerIndex: 0,
+            explanation: "Sự bay hơi xảy ra ở mặt thoáng chất lỏng ở các nhiệt độ khác nhau.",
+          }),
+        },
+        {
+          topic: "Tính chất & Hỗn hợp",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 6 #${k + 1}] Chất nào sau đây là chất tinh khiết ở điều kiện thường (liên hệ ${el.sym})?`,
+            options: ["Nước cất (H2O)", "Nước biển tự nhiên", "Không khí", "Nước phù sa"],
+            answerIndex: 0,
+            explanation: "Nước cất chỉ gồm một chất duy nhất là H2O tinh khiết.",
+          }),
+        },
+      ],
+      7: [
+        {
+          topic: "Nguyên tử & Phản ứng",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 7 #${k + 1}] Hạt mang điện tích dương nằm trong hạt nhân nguyên tử là hạt nào (nguyên tố ${el.sym})?`,
+            options: ["Proton", "Electron", "Neutron", "Lớp vỏ electron"],
+            answerIndex: 0,
+            explanation: "Hạt nhân nguyên tử gồm proton (điện tích +1) và neutron (không mang điện).",
+          }),
+        },
+        {
+          topic: "Nguyên tử & Phản ứng",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 7 #${k + 1}] Trong phản ứng hóa học, đại lượng nào luôn được bảo toàn (liên hệ ${el.sym})?`,
+            options: ["Tổng khối lượng các chất", "Tổng số mol chất khí", "Tổng số phân tử", "Thể tích dung dịch"],
+            answerIndex: 0,
+            explanation: "Theo định luật bảo toàn khối lượng, tổng khối lượng chất phản ứng bằng tổng khối lượng sản phẩm.",
+          }),
+        },
+        {
+          topic: "Nguyên tử & Phản ứng",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 7 #${k + 1}] 1 mol chất chứa khoảng bao nhiêu hạt vi mô (nguyên tố ${el.sym} Z=${el.z})?`,
+            options: ["6,022 × 10^23 hạt", "6,022 × 10^20 hạt", "22,4 hạt", "1,602 × 10^23 hạt"],
+            answerIndex: 0,
+            explanation: "1 mol tương đương hằng số Avogadro NA ≈ 6,022 × 10^23 hạt.",
+          }),
+        },
+        {
+          topic: "Nguyên tử & Phản ứng",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 7 #${k + 1}] Liên kết cộng hóa trị hình thành chủ yếu bằng cách nào (liên hệ ${el.sym})?`,
+            options: ["Dùng chung cặp electron", "Chuyển hẳn electron", "Hút tĩnh điện ion trái dấu", "Liên kết hidro"],
+            answerIndex: 0,
+            explanation: "Các nguyên tử góp chung một hay nhiều cặp electron để tạo liên kết cộng hóa trị.",
+          }),
+        },
+      ],
+      8: [
+        {
+          topic: "Oxit, Axit, Bazơ & Muối",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 8 #${k + 1}] Dung dịch axit làm giấy quỳ tím chuyển sang màu gì (liên hệ ${el.sym})?`,
+            options: ["Màu đỏ", "Màu xanh", "Không đổi màu", "Màu vàng"],
+            answerIndex: 0,
+            explanation: "Axit làm quỳ tím hóa đỏ, còn dung dịch bazơ kiềm làm quỳ tím hóa xanh.",
+          }),
+        },
+        {
+          topic: "Oxit, Axit, Bazơ & Muối",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 8 #${k + 1}] Oxit bazơ phản ứng với dung dịch axit tạo thành sản phẩm gì (liên hệ ${el.sym})?`,
+            options: ["Muối và nước", "Chỉ có khí H2", "Chỉ có kết tủa", "Oxit axit và H2"],
+            answerIndex: 0,
+            explanation: "Oxit bazơ + Axit -> Muối + H2O (ví dụ CuO + 2HCl -> CuCl2 + H2O).",
+          }),
+        },
+        {
+          topic: "Oxit, Axit, Bazơ & Muối",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 8 #${k + 1}] Yếu tố nào làm tăng tốc độ phản ứng hóa học (tham khảo ${el.sym})?`,
+            options: ["Tăng nhiệt độ hoặc nồng độ", "Hạ nhiệt độ thật thấp", "Loại bỏ chất xúc tác", "Giảm diện tích tiếp xúc"],
+            answerIndex: 0,
+            explanation: "Tăng nhiệt độ, nồng độ, diện tích bề mặt hoặc dùng xúc tác giúp tăng tốc độ phản ứng.",
+          }),
+        },
+        {
+          topic: "Oxit, Axit, Bazơ & Muối",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 8 #${k + 1}] Chất nào sau đây là bazơ tan (kiềm) phổ biến (liên hệ ${el.sym})?`,
+            options: ["NaOH", "Cu(OH)2", "Fe(OH)3", "Mg(OH)2"],
+            answerIndex: 0,
+            explanation: "NaOH tan tốt trong nước tạo dung dịch kiềm làm quỳ tím hóa xanh.",
+          }),
+        },
+      ],
+      9: [
+        {
+          topic: "Kim loại & Hữu cơ",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 9 #${k + 1}] Kim loại nào đẩy được Cu ra khỏi dung dịch CuSO4 (liên hệ ${el.sym})?`,
+            options: ["Zn (hoặc Fe)", "Ag", "Au", "Pt"],
+            answerIndex: 0,
+            explanation: "Zn và Fe đứng trước Cu trong dãy hoạt động hóa học nên khử được Cu2+.",
+          }),
+        },
+        {
+          topic: "Kim loại & Hữu cơ",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 9 #${k + 1}] Ethylene (C2H4) có liên kết đặc trưng nào trong phân tử (nguyên tố ${el.sym})?`,
+            options: ["Liên kết đôi C=C", "Chỉ có liên kết đơn C-C", "Liên kết ba C≡C", "Vòng benzen"],
+            answerIndex: 0,
+            explanation: "Ethylene là anken có liên kết đôi C=C giúp phản ứng cộng và làm nhạt màu nước bromine.",
+          }),
+        },
+        {
+          topic: "Kim loại & Hữu cơ",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 9 #${k + 1}] Ethanol (C2H5OH) tác dụng với kim loại Na sinh ra khí gì (tham khảo ${el.sym})?`,
+            options: ["Khí H2", "Khí O2", "Khí CO2", "Khí Cl2"],
+            answerIndex: 0,
+            explanation: "Nhóm -OH của ethanol phản ứng với Na tạo C2H5ONa và giải phóng khí H2.",
+          }),
+        },
+        {
+          topic: "Kim loại & Hữu cơ",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 9 #${k + 1}] Trong một chu kỳ bảng tuần hoàn, từ trái sang phải tính kim loại biến đổi thế nào (nguyên tố ${el.sym} Z=${el.z})?`,
+            options: ["Giảm dần, tính phi kim tăng dần", "Tăng dần, tính phi kim giảm dần", "Đều tăng dần", "Không đổi"],
+            answerIndex: 0,
+            explanation: "Từ trái sang phải trong chu kỳ, độ âm điện tăng và bán kính giảm nên tính kim loại giảm dần.",
+          }),
+        },
+      ],
+      10: [
+        {
+          topic: "Cấu tạo nguyên tử & Nhiệt động",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 10 #${k + 1}] Phân lớp p chứa tối đa bao nhiêu electron (nguyên tố ${el.sym} Z=${el.z})?`,
+            options: ["6 electron", "2 electron", "10 electron", "14 electron"],
+            answerIndex: 0,
+            explanation: "Phân lớp p có 3 orbital, mỗi orbital tối đa 2 electron nên tối đa là 6 electron.",
+          }),
+        },
+        {
+          topic: "Cấu tạo nguyên tử & Nhiệt động",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 10 #${k + 1}] Phản ứng tỏa nhiệt có biến thiên enthalpy chuẩn ΔrH°298 mang dấu gì (liên hệ ${el.sym})?`,
+            options: ["Âm (ΔrH°298 < 0)", "Dương (ΔrH°298 > 0)", "Luôn bằng 0", "Không có dấu"],
+            answerIndex: 0,
+            explanation: "Phản ứng tỏa nhiệt giải phóng nhiệt ra môi trường nên ΔrH°298 < 0.",
+          }),
+        },
+        {
+          topic: "Cấu tạo nguyên tử & Nhiệt động",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 10 #${k + 1}] Trong phản ứng oxi hóa - khử, chất oxi hóa là chất như thế nào (tham khảo ${el.sym})?`,
+            options: ["Nhận electron (số oxi hóa giảm)", "Nhường electron (số oxi hóa tăng)", "Không đổi số oxi hóa", "Luôn ở thể rắn"],
+            answerIndex: 0,
+            explanation: "Chất oxi hóa nhận electron làm số oxi hóa của nguyên tố giảm xuống.",
+          }),
+        },
+        {
+          topic: "Cấu tạo nguyên tử & Nhiệt động",
+          makeItem: (k, tier, el) => ({
+            question: `[${tier} • Lớp 10 #${k + 1}] Ý nghĩa chính của dấu ΔrH°298 âm đối với một phản ứng là gì (nguyên tố ${el.sym})?`,
+            options: ["Phản ứng tỏa nhiệt ra môi trường", "Phản ứng thu nhiệt mạnh", "Phản ứng không tự xảy ra", "Tốc độ phản ứng bằng 0"],
+            answerIndex: 0,
+            explanation: "ΔrH°298 < 0 cho biết phản ứng tỏa nhiệt trong điều kiện chuẩn.",
+          }),
+        },
+      ],
+    };
+
+    const QUESTION_BANK: ChemistryQuestion[] = GRADE_LIST.flatMap((grade) => {
+      const specs = GRADE_BANK_SPECS[grade];
+      return Array.from({ length: 204 }, (_, idx) => {
+        const spec = specs[idx % specs.length];
+        const examTier = EXAM_TIERS[Math.floor((idx * EXAM_TIERS.length) / 204)];
+        const el = ELEMENTS[(grade * 31 + idx) % ELEMENTS.length];
+        const built = spec.makeItem(idx, examTier, el);
+        return {
+          id: (grade - 6) * 204 + idx + 1,
+          grade,
+          examTier,
+          topic: spec.topic,
+          question: built.question,
+          options: built.options,
+          answerIndex: built.answerIndex,
+          explanation: built.explanation,
+        };
+      });
     });
 
-    function makeProfile(username: string): Profile {
+    function createProfile(username: string): PlayerProfile {
       const inventory: Record<string, number> = {};
-      ELEMENTS.forEach(e => { inventory[e.sym] = e.z <= 10 ? 6 : 2; });
-      const gearByIsland: Record<number, GearState> = {};
-      ISLANDS.forEach(isl => { gearByIsland[isl.id] = { armorTier: 1, gloveTier: 1, secretArmor: false, secretGlove: false }; });
+      ELEMENTS.forEach((el) => {
+        inventory[el.sym] = 0;
+      });
+      const islandGear: Record<number, IslandGearState> = {};
+      ISLANDS.forEach((isl) => {
+        islandGear[isl.id] = { armorTier: 1, gloveTier: 1, secretArmor: false, secretGlove: false };
+      });
       return {
         username,
         selectedIslandId: 1,
-        selectedRarity: "Tất cả",
-        selectedDiff: "Normal",
+        selectedRarityFilter: "Tất cả",
+        selectedDifficulty: "Normal",
         activeCharId: "curie",
-        selectedEqSym: "H",
+        unlockedChars: { curie: true, lavoisier: true, mendeleev: false, grimm: false },
+        selectedEqSymbol: "H",
         waveIndex: 1,
-        unlockedDiffs: ["Normal"],
+        unlockedDifficulties: ["Normal"],
         secretShards: 0,
         inventory,
         bossDefeated: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false },
         charLevels: { curie: 1, lavoisier: 1, mendeleev: 1, grimm: 1 },
-        gearByIsland,
+        islandGear,
         skillCd: 0,
-        ultCharge: 0
+        ultCharge: 0,
       };
     }
 
-    let activeTab: TabId = "battle";
+    let currentTab: TabId = "battle";
     let currentUser = "Creator";
-    let profiles: Record<string, Profile> = {};
+    let profiles: Record<string, PlayerProfile> = {};
     let enemyHp = 1000;
     let enemyMaxHp = 1000;
     let playerHp = 1100;
-    let logs: string[] = [];
+    let combatLogs: string[] = [];
+    let bankGradeFilter: "ALL" | GradeLevel = "ALL";
+    let bankAnswers: Record<number, number> = {};
 
-    function showToast(msg: string) {
-      const el = document.getElementById("toastBar");
+    function setBanner(text: string) {
+      const el = document.getElementById("statusBanner");
       if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
+      el.textContent = text;
+      el.classList.add("visible");
     }
 
-    function addLog(msg: string) {
-      const t = new Date().toLocaleTimeString("vi-VN", { hour12: false });
-      logs.unshift(`[${t}] ${msg}`);
-      if (logs.length > 40) logs.length = 40;
+    function pushCombatLog(msg: string) {
+      const stamp = new Date().toLocaleTimeString("vi-VN", { hour12: false });
+      combatLogs.unshift(`[${stamp}] ${msg}`);
+      if (combatLogs.length > 45) combatLogs.length = 45;
     }
 
-    function saveData() {
+    function persistAll() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
-        localStorage.setItem(USER_KEY, currentUser);
-      } catch {}
+        localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(profiles));
+        localStorage.setItem(STORAGE_ACTIVE_USER_KEY, currentUser);
+      } catch {
+        // Fallback when localStorage is unavailable
+      }
     }
 
-    function getP(): Profile {
-      if (!profiles[currentUser]) profiles[currentUser] = makeProfile(currentUser);
-      return profiles[currentUser];
+    function activeProfile(): PlayerProfile {
+      if (!profiles[currentUser]) {
+        profiles[currentUser] = createProfile(currentUser);
+      }
+      const p = profiles[currentUser];
+      if (!p.unlockedChars) {
+        p.unlockedChars = { curie: true, lavoisier: true, mendeleev: false, grimm: false };
+      }
+      return p;
     }
 
-    function isIslandOpen(p: Profile, islandId: number): boolean {
+    function canEnterIsland(p: PlayerProfile, islandId: number): boolean {
       if (islandId <= 1) return true;
       return Boolean(p.bossDefeated[islandId - 1]);
     }
 
-    function getPlayerStats(p: Profile) {
-      const ch = CHARS.find(c => c.id === p.activeCharId) || CHARS[0];
-      const lv = p.charLevels[ch.id] || 1;
-      const g = p.gearByIsland[p.selectedIslandId] || { armorTier: 1, gloveTier: 1, secretArmor: false, secretGlove: false };
-      const armMult = 1 + g.armorTier * 0.16 + (g.secretArmor ? 0.55 : 0);
-      const glvMult = 1 + g.gloveTier * 0.18 + (g.secretGlove ? 0.6 : 0);
+    function calcPlayerStats(p: PlayerProfile) {
+      const charObj = CHARACTERS.find((c) => c.id === p.activeCharId) || CHARACTERS[0];
+      const lv = p.charLevels[charObj.id] || 1;
+      const gear = p.islandGear[p.selectedIslandId] || { armorTier: 1, gloveTier: 1, secretArmor: false, secretGlove: false };
+      const armorMult = 1 + gear.armorTier * 0.16 + (gear.secretArmor ? 0.65 : 0);
+      const gloveMult = 1 + gear.gloveTier * 0.18 + (gear.secretGlove ? 0.7 : 0);
       const lvMult = 1 + (lv - 1) * 0.22;
-      const maxHp = Math.round(ch.baseHp * lvMult * armMult);
-      const atk = Math.round(ch.baseAtk * lvMult * glvMult);
-      const def = Math.round(ch.baseDef * lvMult * armMult);
-      const lifesteal = Math.min(MAX_LIFESTEAL, ch.lifesteal + g.armorTier * 0.015 + g.gloveTier * 0.02 + (g.secretGlove ? 0.08 : 0));
-      return { ch, lv, g, maxHp, atk, def, lifesteal };
+      const maxHp = Math.round(charObj.baseHp * lvMult * armorMult);
+      const atk = Math.round(charObj.baseAtk * lvMult * gloveMult);
+      const def = Math.round(charObj.baseDef * lvMult * armorMult);
+      const lifesteal = Math.min(
+        MAX_LIFESTEAL,
+        charObj.lifesteal + gear.armorTier * 0.015 + gear.gloveTier * 0.02 + (gear.secretGlove ? 0.08 : 0)
+      );
+      return { charObj, lv, gear, maxHp, atk, def, lifesteal };
     }
 
-    function getEnemyStats(p: Profile) {
-      const isl = ISLANDS.find(x => x.id === p.selectedIslandId) || ISLANDS[0];
-      const diff = DIFFS.find(d => d.id === p.selectedDiff) || DIFFS[0];
+    function calcEnemyStats(p: PlayerProfile) {
+      const island = ISLANDS.find((x) => x.id === p.selectedIslandId) || ISLANDS[0];
+      const diff = DIFFICULTIES.find((d) => d.id === p.selectedDifficulty) || DIFFICULTIES[0];
       if (p.waveIndex >= 10) {
-        const m = 20 * diff.mult;
-        return { isBoss: true, name: isl.bossName, role: `Boss (x20 • ${diff.label})`, multText: `x20 x ${diff.mult}`, hp: Math.round(isl.baseHp * m), atk: Math.round(isl.baseAtk * m) };
+        const mult = 20 * diff.mult;
+        return {
+          isBoss: true,
+          name: island.bossName,
+          multLabel: `Boss x20 • ${diff.label} (x${diff.mult})`,
+          hp: Math.round(island.baseHp * mult),
+          atk: Math.round(island.baseAtk * mult),
+          weaknesses: island.weaknessSymbols,
+        };
       }
-      const m = 10 * diff.mult * (1 + (p.waveIndex - 1) * 0.14);
-      return { isBoss: false, name: `Quái ${isl.name} — Đợt ${p.waveIndex}/9`, role: `Quái (x10 • ${diff.label})`, multText: `x10 x ${diff.mult}`, hp: Math.round(isl.baseHp * 0.45 * m), atk: Math.round(isl.baseAtk * 0.42 * m) };
+      const mult = 10 * diff.mult * (1 + (p.waveIndex - 1) * 0.14);
+      return {
+        isBoss: false,
+        name: `Quái Vật ${island.name} — Đợt ${p.waveIndex}/9`,
+        multLabel: `Quái x10 • ${diff.label} (x${diff.mult})`,
+        hp: Math.round(island.baseHp * 0.45 * mult),
+        atk: Math.round(island.baseAtk * 0.42 * mult),
+        weaknesses: island.weaknessSymbols,
+      };
     }
 
-    function syncEnemy(p: Profile) {
-      const e = getEnemyStats(p);
-      enemyMaxHp = e.hp;
-      enemyHp = e.hp;
+    function resetEnemyHp(p: PlayerProfile) {
+      const enemy = calcEnemyStats(p);
+      enemyMaxHp = enemy.hp;
+      enemyHp = enemy.hp;
     }
 
-    function attack(mode: AttackMode) {
-      const p = getP();
-      const ps = getPlayerStats(p);
+    function executeAttack(mode: AttackMode) {
+      const p = activeProfile();
+      const ps = calcPlayerStats(p);
       if (playerHp <= 0 || playerHp > ps.maxHp) playerHp = ps.maxHp;
-      const es = getEnemyStats(p);
-      const diff = DIFFS.find(d => d.id === p.selectedDiff) || DIFFS[0];
+      const es = calcEnemyStats(p);
+      const diff = DIFFICULTIES.find((d) => d.id === p.selectedDifficulty) || DIFFICULTIES[0];
 
-      let raw = ps.atk;
+      let rawDmg = ps.atk;
+      let hitWeakness = false;
+
       if (mode === "skill") {
-        if (p.skillCd > 0) { addLog(`Kỹ năng đang hồi (${p.skillCd} lượt).`); render(); return; }
-        raw = Math.round(ps.atk * 1.85);
-        p.skillCd = ps.ch.skillCdMax;
+        if (p.skillCd > 0) {
+          pushCombatLog(`Kỹ năng đang hồi (${p.skillCd} lượt).`);
+          renderUI();
+          return;
+        }
+        rawDmg = Math.round(ps.atk * 1.85);
+        p.skillCd = ps.charObj.skillCdMax;
       } else if (mode === "ult") {
-        if (p.ultCharge < ps.ch.ultCdMax) { addLog(`Tuyệt kỹ chưa đầy (${p.ultCharge}/${ps.ch.ultCdMax}).`); render(); return; }
-        raw = Math.round(ps.atk * 3.1);
+        if (p.ultCharge < ps.charObj.ultCdMax) {
+          pushCombatLog(`Tuyệt kỹ chưa đầy (${p.ultCharge}/${ps.charObj.ultCdMax} lượt).`);
+          renderUI();
+          return;
+        }
+        rawDmg = Math.round(ps.atk * 3.1);
         p.ultCharge = 0;
       } else if (mode === "equation") {
-        const el = ELEMENTS.find(x => x.sym === p.selectedEqSym) || ELEMENTS[0];
-        const have = p.inventory[el.sym] || 0;
-        if (have < el.costQty) { addLog(`Thiếu ${el.sym} (cần ${el.costQty}, có ${have}).`); render(); return; }
-        p.inventory[el.sym] = have - el.costQty;
-        raw = Math.round(ps.atk * 1.6 + el.basePower * 4);
-        addLog(`Dùng ${el.costQty}x ${el.sym}: ${el.equation}`);
+        const el = ELEMENTS.find((x) => x.sym === p.selectedEqSymbol) || ELEMENTS[0];
+        const owned = p.inventory[el.sym] || 0;
+        if (owned < el.costQty) {
+          pushCombatLog(`Thiếu vật liệu ${el.sym} cho [${el.equation}] (cần ${el.costQty}, hiện có ${owned}).`);
+          renderUI();
+          return;
+        }
+        p.inventory[el.sym] = owned - el.costQty;
+        hitWeakness = es.weaknesses.includes(el.sym);
+        const eqBase = ps.atk * 1.6 + el.basePower * 3.5;
+        rawDmg = Math.round(hitWeakness ? eqBase * WEAKNESS_MULTIPLIER : eqBase);
+        pushCombatLog(
+          `PT Z=${el.z} ${el.sym} [${el.equation}] (trừ ${el.costQty}x ${el.sym})${hitWeakness ? " [ĐIỂM YẾU x1.75!]" : ""}`
+        );
       }
 
-      if (mode !== "ult") p.ultCharge = Math.min(ps.ch.ultCdMax, p.ultCharge + 1);
-      if (mode !== "skill" && p.skillCd > 0) p.skillCd = Math.max(0, p.skillCd - 1);
+      if (mode !== "ult") {
+        p.ultCharge = Math.min(ps.charObj.ultCdMax, p.ultCharge + 1);
+      }
+      if (mode !== "skill" && p.skillCd > 0) {
+        p.skillCd = Math.max(0, p.skillCd - 1);
+      }
 
-      const dmg = Math.max(25, raw - Math.round(es.atk * 0.15));
-      enemyHp = Math.max(0, enemyHp - dmg);
-      addLog(`${ps.ch.name} gây ${dmg} sát thương lên ${es.name}.`);
+      const dealt = Math.max(25, rawDmg - Math.round(es.atk * 0.15));
+      enemyHp = Math.max(0, enemyHp - dealt);
+      pushCombatLog(`${ps.charObj.name} gây ${dealt} sát thương lên ${es.name}.`);
 
       if (ps.lifesteal > 0) {
-        const heal = Math.round(dmg * ps.lifesteal);
+        const heal = Math.round(dealt * ps.lifesteal);
         playerHp = Math.min(ps.maxHp, playerHp + heal);
-        if (heal > 0) addLog(`Hút máu (${Math.round(ps.lifesteal * 100)}%): +${heal} HP.`);
+        if (heal > 0) {
+          pushCombatLog(`Hút máu (${Math.round(ps.lifesteal * 100)}%): hồi +${heal} HP.`);
+        }
       }
 
       if (enemyHp <= 0) {
-        const isl = ISLANDS.find(x => x.id === p.selectedIslandId) || ISLANDS[0];
-        const pool = ELEMENTS.filter(x => x.islandId === isl.id);
-        const dropN = es.isBoss ? 4 : 2;
-        const dropped: string[] = [];
-        for (let i = 0; i < dropN; i++) {
-          const item = pool[Math.floor(Math.random() * pool.length)];
-          p.inventory[item.sym] = (p.inventory[item.sym] || 0) + 1;
-          dropped.push(`${item.sym}+1`);
+        const island = ISLANDS.find((x) => x.id === p.selectedIslandId) || ISLANDS[0];
+        const pool = ELEMENTS.filter((x) => x.islandId === island.id);
+        const dropCount = es.isBoss ? 4 : 2;
+        const droppedList: string[] = [];
+        for (let i = 0; i < dropCount; i++) {
+          const picked = pool[Math.floor(Math.random() * pool.length)];
+          p.inventory[picked.sym] = (p.inventory[picked.sym] || 0) + 1;
+          droppedList.push(`${picked.sym}+1`);
         }
-        addLog(`Rớt vật liệu: ${dropped.join(", ")}.`);
+        pushCombatLog(`Thu thập nguyên tố: ${droppedList.join(", ")}.`);
 
-        if (diff.id !== "Normal" && p.unlockedDiffs.includes(diff.id) && Math.random() <= diff.shardChance) {
+        if (diff.id !== "Normal" && p.unlockedDifficulties.includes(diff.id) && Math.random() <= diff.shardChance) {
           p.secretShards += 1;
-          addLog(`Rớt +1 Mảnh Bí Mật (${diff.label})!`);
+          pushCombatLog(`Rớt +1 Mảnh Bí Mật từ độ khó ${diff.label}!`);
         }
 
         if (es.isBoss) {
-          p.bossDefeated[isl.id] = true;
+          p.bossDefeated[island.id] = true;
           p.waveIndex = 1;
-          addLog(`Đã hạ Boss ${es.name}! Mở khóa qua đảo tiếp theo.`);
-          const idx = DIFFS.findIndex(d => d.id === diff.id);
-          if (idx >= 0 && idx < DIFFS.length - 1) {
-            const nextD = DIFFS[idx + 1].id;
-            if (!p.unlockedDiffs.includes(nextD)) p.unlockedDiffs.push(nextD);
+          pushCombatLog(`Đã hạ Boss ${es.name}! Mở khóa đảo tiếp theo.`);
+
+          const diffIdx = DIFFICULTIES.findIndex((d) => d.id === diff.id);
+          if (diffIdx >= 0 && diffIdx < DIFFICULTIES.length - 1) {
+            const nextDiff = DIFFICULTIES[diffIdx + 1].id;
+            if (!p.unlockedDifficulties.includes(nextDiff)) {
+              p.unlockedDifficulties.push(nextDiff);
+            }
           }
-          const nextIsl = isl.id + 1;
-          if (nextIsl <= ISLANDS.length && isIslandOpen(p, nextIsl)) {
-            p.selectedIslandId = nextIsl;
+
+          const nextIslandId = island.id + 1;
+          if (nextIslandId <= ISLANDS.length && canEnterIsland(p, nextIslandId)) {
+            p.selectedIslandId = nextIslandId;
             p.waveIndex = 1;
-            addLog(`Tiến sang ${ISLANDS[nextIsl - 1].name}!`);
+            pushCombatLog(`Tiến sang ${ISLANDS[nextIslandId - 1].name}!`);
           }
         } else if (p.waveIndex < 9) {
           p.waveIndex += 1;
         } else {
           p.waveIndex = 10;
-          addLog(`Boss ${isl.bossName} xuất hiện!`);
+          pushCombatLog(`Boss ${island.bossName} xuất hiện!`);
         }
 
         playerHp = Math.min(ps.maxHp, playerHp + Math.round(ps.maxHp * 0.15));
-        syncEnemy(p);
-        saveData();
-        render();
+        resetEnemyHp(p);
+        persistAll();
+        renderUI();
         return;
       }
 
-      const eDmg = Math.max(15, Math.round(es.atk * 0.45) - Math.round(ps.def * 0.35));
-      playerHp = Math.max(0, playerHp - eDmg);
-      addLog(`${es.name} phản công gây ${eDmg} sát thương.`);
+      const enemyDmg = Math.max(15, Math.round(es.atk * 0.45) - Math.round(ps.def * 0.35));
+      playerHp = Math.max(0, playerHp - enemyDmg);
+      pushCombatLog(`${es.name} phản công gây ${enemyDmg} sát thương.`);
       if (playerHp <= 0) {
         playerHp = ps.maxHp;
         p.skillCd = 0;
         p.ultCharge = 0;
-        addLog("Bạn gục ngã! Đã hồi đầy HP.");
+        pushCombatLog("Bạn gục ngã! Đã hồi đầy HP.");
       }
 
-      saveData();
-      render();
+      persistAll();
+      renderUI();
     }
 
-    function render() {
-      const p = getP();
-      const lblUser = document.getElementById("lblUser");
-      if (lblUser) lblUser.textContent = `Tài khoản: ${currentUser}`;
+    function renderUI() {
+      const p = activeProfile();
+      const setText = (id: string, text: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
 
-      document.querySelectorAll(".tab").forEach(t => {
-        t.classList.toggle("active", (t as HTMLElement).dataset.tab === activeTab);
-      });
-      (["battle", "gather", "maps", "chars", "equations", "bank", "source"] as TabId[]).forEach(id => {
-        const sec = document.getElementById(`view-${id}`);
-        if (sec) sec.classList.toggle("hidden", id !== activeTab);
+      setText("lblCurrentUser", `Tài khoản: ${currentUser}`);
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", (btn as HTMLElement).dataset.tab === currentTab);
       });
 
-      const isl = ISLANDS.find(x => x.id === p.selectedIslandId) || ISLANDS[0];
-      const ps = getPlayerStats(p);
+      (["battle", "gather", "maps", "chars", "equations", "bank", "source"] as TabId[]).forEach((t) => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle("hidden", t !== currentTab);
+      });
+
+      const island = ISLANDS.find((x) => x.id === p.selectedIslandId) || ISLANDS[0];
+      const ps = calcPlayerStats(p);
       if (playerHp <= 0 || playerHp > ps.maxHp) playerHp = ps.maxHp;
-      const es = getEnemyStats(p);
+      const es = calcEnemyStats(p);
 
-      const setText = (id: string, val: string) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      setText("battleTitle", `Đảo ${isl.id}: ${isl.name}`);
-      setText("battleSub", `Đợt ${p.waveIndex}/9 Quái (x10) • Boss cuối đảo (x20) • Phải hạ Boss mới qua đảo`);
-      setText("pName", `${ps.ch.name} (Lv.${ps.lv})`);
-      setText("pLife", `Lifesteal: ${Math.round(ps.lifesteal * 100)}% (Max 50%)`);
-      setText("pStats", `HP: ${playerHp}/${ps.maxHp} • ATK: ${ps.atk} • DEF: ${ps.def}`);
-      const pBar = document.getElementById("pHpBar") as HTMLElement | null;
+      setText("battleIslandTitle", `Đảo ${island.id}: ${island.name}`);
+      setText(
+        "battleWaveDesc",
+        p.waveIndex >= 10
+          ? `Boss Đảo (x20) • Hạ Boss để mở khóa Đảo ${Math.min(7, island.id + 1)}`
+          : `Đợt ${p.waveIndex}/9 Quái (x10) • Đợt 10 là Boss Đảo (x20)`
+      );
+
+      setText("lblPlayerName", `${ps.charObj.name} (Lv.${ps.lv})`);
+      setText("lblPlayerLifesteal", `Lifesteal: ${Math.round(ps.lifesteal * 100)}% (Max 50%)`);
+      setText("lblPlayerStats", `HP: ${playerHp}/${ps.maxHp} • ATK: ${ps.atk} • DEF: ${ps.def}`);
+      const pBar = document.getElementById("barPlayerHp") as HTMLElement | null;
       if (pBar) pBar.style.width = `${Math.max(0, Math.min(100, (playerHp / ps.maxHp) * 100))}%`;
 
-      setText("eName", es.name);
-      setText("eRole", es.role);
-      setText("eStats", `HP: ${enemyHp}/${enemyMaxHp} • ATK: ${es.atk} • ${es.multText}`);
-      const eBar = document.getElementById("eHpBar") as HTMLElement | null;
+      setText("lblEnemyName", es.name);
+      setText("lblEnemyMult", es.multLabel);
+      setText("lblEnemyStats", `HP: ${enemyHp}/${enemyMaxHp} • ATK: ${es.atk}`);
+      const eBar = document.getElementById("barEnemyHp") as HTMLElement | null;
       if (eBar) eBar.style.width = `${Math.max(0, Math.min(100, (enemyHp / Math.max(1, enemyMaxHp)) * 100))}%`;
 
-      setText("bossGate", p.bossDefeated[isl.id] ? `✅ Đã hạ Boss ${isl.name} — có thể qua đảo kế tiếp.` : `⛔ Chưa hạ Boss ${isl.name} — phải đánh Boss mới qua đảo.`);
-      setText("shardGate", `Mảnh Bí Mật (Secret): ${p.secretShards} (chỉ rớt ở Hard/Extreme/Nightmare đã mở).`);
+      setText("lblEnemyWeakness", `Điểm Yếu Nguyên Tố: ${es.weaknesses.join(", ")}`);
+      setText(
+        "lblBossUnlockStatus",
+        p.bossDefeated[island.id]
+          ? `✅ Đã hạ Boss ${island.name} — có thể qua đảo tiếp theo.`
+          : `⛔ Chưa hạ Boss ${island.name} — phải hạ Boss mới qua đảo.`
+      );
+      setText(
+        "lblSecretShardStatus",
+        `Mảnh Bí Mật: ${p.secretShards} (rớt ở độ khó Hard/Extreme/Nightmare đã mở khóa • Craft Secret tốn ${SECRET_SHARD_COST} mảnh).`
+      );
 
-      const skillBtn = document.getElementById("atkSkill") as HTMLButtonElement | null;
-      if (skillBtn) { skillBtn.textContent = p.skillCd > 0 ? `✨ Kỹ Năng (${p.skillCd})` : `✨ ${ps.ch.skillName}`; skillBtn.disabled = p.skillCd > 0; }
-      const ultBtn = document.getElementById("atkUlt") as HTMLButtonElement | null;
-      if (ultBtn) { ultBtn.textContent = `💥 Tuyệt Kỹ (${p.ultCharge}/${ps.ch.ultCdMax})`; ultBtn.disabled = p.ultCharge < ps.ch.ultCdMax; }
+      const skillBtn = document.getElementById("btnAtkSkill") as HTMLButtonElement | null;
+      if (skillBtn) {
+        skillBtn.textContent = p.skillCd > 0 ? `✨ Kỹ Năng (${p.skillCd})` : `✨ ${ps.charObj.skillName}`;
+        skillBtn.disabled = p.skillCd > 0;
+      }
+      const ultBtn = document.getElementById("btnAtkUlt") as HTMLButtonElement | null;
+      if (ultBtn) {
+        ultBtn.textContent = `💥 Tuyệt Kỹ (${p.ultCharge}/${ps.charObj.ultCdMax})`;
+        ultBtn.disabled = p.ultCharge < ps.charObj.ultCdMax;
+      }
 
-      const diffPills = document.getElementById("diffPills");
+      const diffPills = document.getElementById("difficultyPills");
       if (diffPills) {
         diffPills.innerHTML = "";
-        DIFFS.forEach(d => {
-          const open = p.unlockedDiffs.includes(d.id);
+        DIFFICULTIES.forEach((d) => {
+          const unlocked = p.unlockedDifficulties.includes(d.id);
           const b = document.createElement("button");
-          b.className = `btn ${p.selectedDiff === d.id ? "btn-primary" : ""}`;
-          b.disabled = !open;
-          b.textContent = open ? `${d.label} (x${d.mult})` : `🔒 ${d.label}`;
-          b.onclick = () => { p.selectedDiff = d.id; syncEnemy(p); saveData(); render(); };
+          b.type = "button";
+          b.className = `btn ${p.selectedDifficulty === d.id ? "btn-primary" : ""}`;
+          b.disabled = !unlocked;
+          b.textContent = unlocked ? `${d.label} (x${d.mult})` : `🔒 ${d.label}`;
+          b.addEventListener("click", () => {
+            p.selectedDifficulty = d.id;
+            resetEnemyHp(p);
+            persistAll();
+            renderUI();
+          });
           diffPills.appendChild(b);
         });
       }
 
-      const eqSearchVal = ((document.getElementById("eqSearch") as HTMLInputElement | null)?.value || "").trim().toLowerCase();
-      const eqList = ELEMENTS.filter(e => !eqSearchVal || String(e.z) === eqSearchVal || e.sym.toLowerCase().includes(eqSearchVal));
-      const finalEqList = eqList.length ? eqList : ELEMENTS;
-      const eqSel = document.getElementById("eqSelect") as HTMLSelectElement | null;
-      if (eqSel) {
-        eqSel.innerHTML = "";
-        finalEqList.forEach(e => {
+      // 118-Element Chemical Equations in Battleground
+      const eqFilterVal = ((document.getElementById("txtEqFilter") as HTMLInputElement | null)?.value || "").trim().toLowerCase();
+      const eqCandidates = ELEMENTS.filter(
+        (el) =>
+          !eqFilterVal ||
+          String(el.z) === eqFilterVal ||
+          el.sym.toLowerCase().includes(eqFilterVal) ||
+          el.name.toLowerCase().includes(eqFilterVal) ||
+          el.equation.toLowerCase().includes(eqFilterVal) ||
+          el.reactionName.toLowerCase().includes(eqFilterVal)
+      );
+      const eqList = eqCandidates.length ? eqCandidates : ELEMENTS;
+      const selEq = document.getElementById("selEqSymbol") as HTMLSelectElement | null;
+      if (selEq) {
+        selEq.innerHTML = "";
+        eqList.forEach((el) => {
           const opt = document.createElement("option");
-          opt.value = e.sym;
-          opt.textContent = `Z=${e.z} ${e.sym} (Kho: ${p.inventory[e.sym] || 0}/${e.costQty})`;
-          eqSel.appendChild(opt);
+          opt.value = el.sym;
+          const isWeak = es.weaknesses.includes(el.sym);
+          const weakMark = isWeak ? " ★ĐIỂM YẾU" : "";
+          const owned = p.inventory[el.sym] || 0;
+          opt.textContent = `Z=${el.z} ${el.sym} • ${el.equation}${weakMark} (Kho: ${owned}/${el.costQty})`;
+          selEq.appendChild(opt);
         });
-        if (!finalEqList.some(x => x.sym === p.selectedEqSym)) p.selectedEqSym = finalEqList[0].sym;
-        eqSel.value = p.selectedEqSym;
+        if (!eqList.some((x) => x.sym === p.selectedEqSymbol)) {
+          p.selectedEqSymbol = eqList[0].sym;
+        }
+        selEq.value = p.selectedEqSymbol;
       }
-      const curEq = ELEMENTS.find(x => x.sym === p.selectedEqSym) || ELEMENTS[0];
-      const haveEq = p.inventory[curEq.sym] || 0;
-      const okEq = haveEq >= curEq.costQty;
-      setText("eqInfo", `${curEq.equation} • Cần ${curEq.costQty} ${curEq.sym} (Có: ${haveEq})`);
-      setText("eqStatus", okEq ? "Đủ vật liệu" : `Thiếu ${curEq.costQty - haveEq} ${curEq.sym}`);
-      const fireBtn = document.getElementById("atkEq") as HTMLButtonElement | null;
-      if (fireBtn) fireBtn.disabled = !okEq;
 
-      const logEl = document.getElementById("battleLog");
-      if (logEl) logEl.innerHTML = logs.length ? logs.map(x => `<div>${x}</div>`).join("") : `<div class="muted">Chưa có nhật ký.</div>`;
+      const eqQuickGrid = document.getElementById("battleEqQuickGrid");
+      if (eqQuickGrid) {
+        eqQuickGrid.innerHTML = "";
+        const quickPool = Array.from(
+          new Map(
+            [
+              ...ELEMENTS.filter((e) => es.weaknesses.includes(e.sym)),
+              ...(eqFilterVal ? eqList.slice(0, 4) : ELEMENTS.filter((e) => e.islandId === island.id).slice(0, 4)),
+              ...ELEMENTS.filter((e) => e.sym === p.selectedEqSymbol),
+              ...ELEMENTS.slice(0, 4),
+            ].map((item) => [item.sym, item])
+          ).values()
+        ).slice(0, 8);
 
-      // Thu thập & đảo
-      const ratePills = document.getElementById("ratePills");
-      if (ratePills) ratePills.innerHTML = RATE_BADGES.map(r => `<span class="tag">${r.sym} ${r.pct}</span>`).join("");
+        quickPool.forEach((el) => {
+          const isWeak = es.weaknesses.includes(el.sym);
+          const isSelected = p.selectedEqSymbol === el.sym;
+          const owned = p.inventory[el.sym] || 0;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `eq-pill-btn ${isSelected ? "active-eq" : ""} ${isWeak ? "weak-eq" : ""}`;
+          btn.innerHTML = `<div>${isWeak ? "★ " : ""}${el.equation}</div><div style="color:#94a3b8;font-size:10px;">Z=${el.z} ${el.sym} • Kho ${owned}/${el.costQty}</div>`;
+          btn.addEventListener("click", () => {
+            p.selectedEqSymbol = el.sym;
+            persistAll();
+            renderUI();
+          });
+          eqQuickGrid.appendChild(btn);
+        });
+      }
 
-      const rarityPills = document.getElementById("rarityPills");
+      const curEl = ELEMENTS.find((x) => x.sym === p.selectedEqSymbol) || ELEMENTS[0];
+      const haveEl = p.inventory[curEl.sym] || 0;
+      const enoughEq = haveEl >= curEl.costQty;
+      const isWeakNow = es.weaknesses.includes(curEl.sym);
+      setText(
+        "lblEqDetail",
+        `Z=${curEl.z} (${curEl.name}): ${curEl.equation} • ${curEl.reactionName} • Cần ${curEl.costQty} ${curEl.sym} (Có: ${haveEl})${isWeakNow ? " • Khắc chế Điểm Yếu x1.75!" : ""}`
+      );
+      setText(
+        "lblEqMaterialBadge",
+        enoughEq ? (isWeakNow ? "Đủ + Điểm Yếu x1.75" : "Đủ chất") : `Thiếu ${curEl.costQty - haveEl} ${curEl.sym}`
+      );
+      const btnAtkEq = document.getElementById("btnAtkEquation") as HTMLButtonElement | null;
+      if (btnAtkEq) btnAtkEq.disabled = !enoughEq;
+
+      const logBox = document.getElementById("combatLogBox");
+      if (logBox) {
+        logBox.innerHTML = combatLogs.length
+          ? combatLogs.map((line) => `<div>${line}</div>`).join("")
+          : `<div class="muted">Chưa có nhật ký chiến đấu. Kho đang có 0 nguyên tố — hãy sang Thu Thập &amp; Đảo hoặc đánh quái!</div>`;
+      }
+
+      // Gather & 7 Islands
+      const rateChips = document.getElementById("dropRateChips");
+      if (rateChips) {
+        rateChips.innerHTML = DROP_RATE_SAMPLES.map((r) => `<span class="chip">${r.sym} ${r.pct}</span>`).join("");
+      }
+
+      const rarityPills = document.getElementById("rarityFilterPills");
       if (rarityPills) {
         rarityPills.innerHTML = "";
-        (["Tất cả", ...RARITIES] as ("Tất cả" | Rarity)[]).forEach(r => {
+        (["Tất cả", ...RARITIES] as ("Tất cả" | Rarity)[]).forEach((r) => {
           const b = document.createElement("button");
-          b.className = `btn ${p.selectedRarity === r ? "btn-primary" : ""}`;
+          b.type = "button";
+          b.className = `btn ${p.selectedRarityFilter === r ? "btn-primary" : ""}`;
           b.textContent = r;
-          b.onclick = () => { p.selectedRarity = r; saveData(); render(); };
+          b.addEventListener("click", () => {
+            p.selectedRarityFilter = r;
+            persistAll();
+            renderUI();
+          });
           rarityPills.appendChild(b);
         });
       }
 
-      const islandList = document.getElementById("islandList");
-      if (islandList) {
-        islandList.innerHTML = "";
-        ISLANDS.filter(i => p.selectedRarity === "Tất cả" || i.rarity === p.selectedRarity).forEach(i => {
-          const open = isIslandOpen(p, i.id);
-          const c = document.createElement("div");
-          c.className = `card ${p.selectedIslandId === i.id ? "active-card" : ""} ${!open ? "locked" : ""}`;
-          c.style.cursor = "pointer";
-          c.innerHTML = `<div class="row"><strong>${open ? "" : "🔒 "}${i.name}</strong><span class="tag">${i.rarity}</span></div>
-            <div class="muted" style="margin-top:4px;">${i.groupLabel}</div>
-            <div class="row" style="margin-top:8px;"><span class="muted">${i.preview.join(" · ")} ...</span><span style="font-size:12px;font-weight:700;color:${open ? "#4ade80" : "#f87171"}">${open ? "Đã mở khóa" : `Hạ Boss Đảo ${i.id - 1}`}</span></div>`;
-          c.onclick = () => {
-            if (!open) { showToast(`Phải hạ Boss Đảo ${i.id - 1} mới qua ${i.name}.`); return; }
-            p.selectedIslandId = i.id; p.waveIndex = 1; syncEnemy(p); saveData(); render();
-          };
-          islandList.appendChild(c);
-        });
-      }
-
-      const invGrid = document.getElementById("invGrid");
-      if (invGrid) {
-        const qEl = ((document.getElementById("elSearch") as HTMLInputElement | null)?.value || "").trim().toLowerCase();
-        const total = ELEMENTS.reduce((acc, e) => acc + (p.inventory[e.sym] || 0), 0);
-        setText("totalElTag", `Tổng: ${total}`);
-        invGrid.innerHTML = "";
-        ELEMENTS.filter(e => !qEl || e.sym.toLowerCase().includes(qEl) || String(e.z) === qEl).slice(0, 36).forEach(e => {
-          const d = document.createElement("div");
-          d.className = "card";
-          d.innerHTML = `<div class="row"><strong>Z=${e.z} • ${e.sym}</strong><span class="tag">SL: ${p.inventory[e.sym] || 0}</span></div><div class="muted">Đảo ${e.islandId}</div>`;
-          invGrid.appendChild(d);
-        });
-      }
-
-      // Bản đồ 7 đảo
-      const mapCards = document.getElementById("mapCards");
-      if (mapCards) {
-        mapCards.innerHTML = "";
-        ISLANDS.forEach(i => {
-          const open = isIslandOpen(p, i.id);
-          const c = document.createElement("div");
-          c.className = `card ${p.selectedIslandId === i.id ? "active-card" : ""} ${!open ? "locked" : ""}`;
-          c.innerHTML = `<div class="row"><strong>Đảo ${i.id}: ${i.name}</strong><span class="tag">${p.bossDefeated[i.id] ? "Boss: Đã hạ" : "Boss: Chưa hạ"}</span></div>
-            <div class="muted" style="margin:6px 0;">${open ? "Sẵn sàng chiến đấu" : `Cần hạ Boss Đảo ${i.id - 1}`}</div>
-            <button class="btn ${open ? "btn-primary" : ""}" ${open ? "" : "disabled"}>${open ? "Vào Đảo" : "Bị Khóa"}</button>`;
-          c.querySelector("button")!.addEventListener("click", () => {
-            p.selectedIslandId = i.id; p.waveIndex = 1; syncEnemy(p); activeTab = "battle"; saveData(); render();
+      const gatherGrid = document.getElementById("gatherIslandGrid");
+      if (gatherGrid) {
+        gatherGrid.innerHTML = "";
+        ISLANDS.filter((islItem) => p.selectedRarityFilter === "Tất cả" || islItem.rarity === p.selectedRarityFilter).forEach((islItem) => {
+          const open = canEnterIsland(p, islItem.id);
+          const card = document.createElement("div");
+          card.className = `card ${p.selectedIslandId === islItem.id ? "selected-card" : ""} ${!open ? "locked-card" : ""}`;
+          card.style.cursor = "pointer";
+          card.innerHTML = `
+            <div class="flex-row">
+              <strong>${open ? "" : "🔒 "}${islItem.name}</strong>
+              <span class="chip">${islItem.rarity}</span>
+            </div>
+            <div class="muted" style="margin-top:4px;">${islItem.groupLabel}</div>
+            <div class="muted" style="margin-top:4px;">Điểm yếu: ${islItem.weaknessSymbols.join(", ")}</div>
+            <div class="flex-row" style="margin-top:8px;">
+              <span class="muted">${islItem.previewSymbols.join(" · ")} ...</span>
+              <span style="font-size:12px;font-weight:700;color:${open ? "#4ade80" : "#fb7185"};">
+                ${open ? "Đã mở khóa" : `Hạ Boss Đảo ${islItem.id - 1}`}
+              </span>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            if (!open) {
+              setBanner(`Phải hạ Boss Đảo ${islItem.id - 1} mới qua ${islItem.name}.`);
+              return;
+            }
+            p.selectedIslandId = islItem.id;
+            p.waveIndex = 1;
+            resetEnemyHp(p);
+            persistAll();
+            renderUI();
           });
-          mapCards.appendChild(c);
+          gatherGrid.appendChild(card);
         });
       }
 
-      // Nhân vật & trang bị
-      const charList = document.getElementById("charList");
-      if (charList) {
-        charList.innerHTML = "";
-        CHARS.forEach(ch => {
+      const invGrid = document.getElementById("inventoryGrid");
+      if (invGrid) {
+        const invFilter = ((document.getElementById("txtInvFilter") as HTMLInputElement | null)?.value || "").trim().toLowerCase();
+        const totalQty = ELEMENTS.reduce((sum, item) => sum + (p.inventory[item.sym] || 0), 0);
+        setText("lblTotalInventory", `Tổng: ${totalQty}`);
+        invGrid.innerHTML = "";
+        ELEMENTS.filter((item) => !invFilter || item.sym.toLowerCase().includes(invFilter) || item.name.toLowerCase().includes(invFilter) || String(item.z) === invFilter)
+          .slice(0, 36)
+          .forEach((item) => {
+            const box = document.createElement("div");
+            box.className = "card";
+            box.innerHTML = `
+              <div class="flex-row">
+                <strong>Z=${item.z} • ${item.sym}</strong>
+                <span class="chip">SL: ${p.inventory[item.sym] || 0}</span>
+              </div>
+              <div class="muted">${item.name} • Đảo ${item.islandId}</div>
+            `;
+            invGrid.appendChild(box);
+          });
+      }
+
+      // 7-Island Map
+      const mapGrid = document.getElementById("sevenIslandsMapGrid");
+      if (mapGrid) {
+        mapGrid.innerHTML = "";
+        ISLANDS.forEach((islItem) => {
+          const open = canEnterIsland(p, islItem.id);
+          const card = document.createElement("div");
+          card.className = `card ${p.selectedIslandId === islItem.id ? "selected-card" : ""} ${!open ? "locked-card" : ""}`;
+          card.innerHTML = `
+            <div class="flex-row">
+              <strong>Đảo ${islItem.id}: ${islItem.name}</strong>
+              <span class="chip">${p.bossDefeated[islItem.id] ? "Boss: Đã hạ" : "Boss: Chưa hạ"}</span>
+            </div>
+            <div class="muted" style="margin:6px 0;">${open ? "Sẵn sàng chiến đấu" : `Cần hạ Boss Đảo ${islItem.id - 1}`}</div>
+            <button type="button" class="btn ${open ? "btn-primary" : ""}" ${open ? "" : "disabled"}>
+              ${open ? "Vào Đảo" : "Bị Khóa"}
+            </button>
+          `;
+          card.querySelector("button")!.addEventListener("click", () => {
+            p.selectedIslandId = islItem.id;
+            p.waveIndex = 1;
+            resetEnemyHp(p);
+            currentTab = "battle";
+            persistAll();
+            renderUI();
+          });
+          mapGrid.appendChild(card);
+        });
+      }
+
+      // Characters (Lock/Unlock + Upg)
+      const charsGrid = document.getElementById("charactersGrid");
+      if (charsGrid) {
+        charsGrid.innerHTML = "";
+        CHARACTERS.forEach((ch) => {
           const lv = p.charLevels[ch.id] || 1;
-          const cur = p.activeCharId === ch.id;
-          const c = document.createElement("div");
-          c.className = `card ${cur ? "active-card" : ""}`;
-          c.innerHTML = `<div class="row"><strong>${ch.name} (Lv.${lv})</strong><span class="tag">${ch.role}</span></div>
-            <div class="muted" style="margin:6px 0;">Kỹ năng: ${ch.skillName} • Tuyệt kỹ: ${ch.ultName} (CD ${ch.ultCdMax}) • Hút máu nền ${Math.round(ch.lifesteal * 100)}%</div>
-            <div class="row"><button class="btn ${cur ? "btn-good" : "btn-primary"} b-use">${cur ? "Đang Dùng" : "Chọn"}</button><button class="btn btn-warn b-lv">+1 Lv</button></div>`;
-          c.querySelector(".b-use")!.addEventListener("click", () => { p.activeCharId = ch.id; p.skillCd = 0; p.ultCharge = 0; playerHp = getPlayerStats(p).maxHp; saveData(); render(); });
-          c.querySelector(".b-lv")!.addEventListener("click", () => { p.charLevels[ch.id] = lv + 1; if (cur) playerHp = getPlayerStats(p).maxHp; saveData(); render(); });
-          charList.appendChild(c);
+          const isUnlocked = Boolean(p.unlockedChars[ch.id]);
+          const isCurrent = p.activeCharId === ch.id;
+          const card = document.createElement("div");
+          card.className = `card ${isCurrent ? "selected-card" : ""} ${!isUnlocked ? "locked-card" : ""}`;
+          card.innerHTML = `
+            <div class="flex-row">
+              <strong>${isUnlocked ? "" : "🔒 "}${ch.name} (Lv.${lv})</strong>
+              <span class="chip">${isUnlocked ? ch.role : "Đang Khóa"}</span>
+            </div>
+            <div class="muted" style="margin:6px 0;">
+              Kỹ năng: ${ch.skillName} • Tuyệt kỹ: ${ch.ultName} (CD ${ch.ultCdMax}) • Hút máu nền ${Math.round(ch.lifesteal * 100)}%
+            </div>
+            <div class="flex-row">
+              <button type="button" class="btn ${!isUnlocked ? "btn-primary" : isCurrent ? "btn-good" : "btn-primary"} btn-pick-char">
+                ${!isUnlocked ? "🔓 Mở Khóa (3 H)" : isCurrent ? "Đang Dùng" : "Chọn"}
+              </button>
+              <button type="button" class="btn btn-warn btn-upg-char" ${!isUnlocked ? "disabled" : ""}>
+                ⬆️ Upg (+1 Lv • ${ch.upgCostMaterials} H)
+              </button>
+              <button type="button" class="btn btn-lock-char" ${ch.id === "curie" ? "disabled" : ""}>
+                ${isUnlocked ? "🔒 Khóa" : "🔓 Mở"}
+              </button>
+            </div>
+          `;
+
+          card.querySelector(".btn-pick-char")!.addEventListener("click", () => {
+            if (!isUnlocked) {
+              const haveH = p.inventory["H"] || 0;
+              if (haveH < 3) {
+                setBanner(`Cần 3 H để mở khóa ${ch.name} (hiện có ${haveH} H).`);
+                return;
+              }
+              p.inventory["H"] = haveH - 3;
+              p.unlockedChars[ch.id] = true;
+              setBanner(`Đã mở khóa nhân vật ${ch.name}!`);
+            }
+            p.activeCharId = ch.id;
+            p.skillCd = 0;
+            p.ultCharge = 0;
+            playerHp = calcPlayerStats(p).maxHp;
+            persistAll();
+            renderUI();
+          });
+
+          card.querySelector(".btn-upg-char")!.addEventListener("click", () => {
+            const haveH = p.inventory["H"] || 0;
+            if (haveH < ch.upgCostMaterials) {
+              setBanner(`Cần ${ch.upgCostMaterials} H để Upg ${ch.name} (hiện có ${haveH} H).`);
+              return;
+            }
+            p.inventory["H"] = haveH - ch.upgCostMaterials;
+            p.charLevels[ch.id] = lv + 1;
+            if (isCurrent) playerHp = calcPlayerStats(p).maxHp;
+            setBanner(`Đã Upg ${ch.name} lên Lv.${lv + 1}!`);
+            persistAll();
+            renderUI();
+          });
+
+          card.querySelector(".btn-lock-char")!.addEventListener("click", () => {
+            if (ch.id === "curie") return;
+            p.unlockedChars[ch.id] = !isUnlocked;
+            if (!p.unlockedChars[ch.id] && p.activeCharId === ch.id) {
+              p.activeCharId = "curie";
+              playerHp = calcPlayerStats(p).maxHp;
+            }
+            persistAll();
+            renderUI();
+          });
+
+          charsGrid.appendChild(card);
         });
       }
 
-      setText("shardTag", `Mảnh Bí Mật: ${p.secretShards}`);
-      const gearList = document.getElementById("gearList");
-      if (gearList) {
-        gearList.innerHTML = "";
-        ISLANDS.forEach(i => {
-          const g = p.gearByIsland[i.id];
-          const c = document.createElement("div");
-          c.className = "card";
-          c.innerHTML = `<div class="row"><strong>${i.name}</strong><span class="tag tag-secret">Secret: ${g.secretArmor ? "Giáp✓" : "Giáp✗"} / ${g.secretGlove ? "Găng✓" : "Găng✗"}</span></div>
-            <div class="muted" style="margin:6px 0;">Giáp Bậc ${g.armorTier}/7 • Găng Bậc ${g.gloveTier}/7</div>
-            <div class="pills">
-              <button class="btn b-arm" ${g.armorTier >= 7 ? "disabled" : ""}>+1 Giáp</button>
-              <button class="btn b-glv" ${g.gloveTier >= 7 ? "disabled" : ""}>+1 Găng</button>
-              <button class="btn btn-warn b-sec" ${p.secretShards <= 0 || (g.secretArmor && g.secretGlove) ? "disabled" : ""}>Rèn Secret (1 Mảnh)</button>
-            </div>`;
-          c.querySelector(".b-arm")!.addEventListener("click", () => { g.armorTier = Math.min(7, g.armorTier + 1); saveData(); render(); });
-          c.querySelector(".b-glv")!.addEventListener("click", () => { g.gloveTier = Math.min(7, g.gloveTier + 1); saveData(); render(); });
-          c.querySelector(".b-sec")!.addEventListener("click", () => { if (p.secretShards > 0) { p.secretShards--; if (!g.secretArmor) g.secretArmor = true; else if (!g.secretGlove) g.secretGlove = true; saveData(); render(); } });
-          gearList.appendChild(c);
+      // Armor & Glove (Common -> Ultimate + Craft Secret from 3 Shards)
+      setText("lblSecretShardsCount", `Mảnh Bí Mật: ${p.secretShards} (Craft Secret tốn ${SECRET_SHARD_COST} mảnh)`);
+      const gearGrid = document.getElementById("islandGearGrid");
+      if (gearGrid) {
+        gearGrid.innerHTML = "";
+        ISLANDS.forEach((islItem) => {
+          const g = p.islandGear[islItem.id];
+          const armorRarity = GEAR_TIER_NAMES[g.armorTier] || "Common";
+          const gloveRarity = GEAR_TIER_NAMES[g.gloveTier] || "Common";
+          const canCraftArmor = !g.secretArmor && p.secretShards >= SECRET_SHARD_COST;
+          const canCraftGlove = !g.secretGlove && p.secretShards >= SECRET_SHARD_COST;
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="flex-row">
+              <strong>${islItem.name}</strong>
+              <span class="chip chip-secret">Secret: ${g.secretArmor ? "Armor✓" : "Armor✗"} / ${g.secretGlove ? "Glove✓" : "Glove✗"}</span>
+            </div>
+            <div class="muted" style="margin:6px 0;">
+              Armor: Bậc ${g.armorTier}/7 (${armorRarity}) • Glove: Bậc ${g.gloveTier}/7 (${gloveRarity})
+            </div>
+            <div class="pill-row">
+              <button type="button" class="btn btn-up-armor" ${g.armorTier >= 7 ? "disabled" : ""}>
+                ${g.armorTier >= 7 ? "Armor Ultimate" : `+1 Armor (${GEAR_TIER_NAMES[g.armorTier + 1]})`}
+              </button>
+              <button type="button" class="btn btn-up-glove" ${g.gloveTier >= 7 ? "disabled" : ""}>
+                ${g.gloveTier >= 7 ? "Glove Ultimate" : `+1 Glove (${GEAR_TIER_NAMES[g.gloveTier + 1]})`}
+              </button>
+              <button type="button" class="btn btn-secret btn-craft-armor" ${canCraftArmor ? "" : "disabled"}>
+                🔮 Craft Secret Armor (${SECRET_SHARD_COST} Mảnh)
+              </button>
+              <button type="button" class="btn btn-secret btn-craft-glove" ${canCraftGlove ? "" : "disabled"}>
+                🔮 Craft Secret Glove (${SECRET_SHARD_COST} Mảnh)
+              </button>
+            </div>
+          `;
+
+          card.querySelector(".btn-up-armor")!.addEventListener("click", () => {
+            g.armorTier = Math.min(7, g.armorTier + 1);
+            if (p.selectedIslandId === islItem.id) playerHp = calcPlayerStats(p).maxHp;
+            persistAll();
+            renderUI();
+          });
+
+          card.querySelector(".btn-up-glove")!.addEventListener("click", () => {
+            g.gloveTier = Math.min(7, g.gloveTier + 1);
+            persistAll();
+            renderUI();
+          });
+
+          card.querySelector(".btn-craft-armor")!.addEventListener("click", () => {
+            if (p.secretShards >= SECRET_SHARD_COST && !g.secretArmor) {
+              p.secretShards -= SECRET_SHARD_COST;
+              g.secretArmor = true;
+              if (p.selectedIslandId === islItem.id) playerHp = calcPlayerStats(p).maxHp;
+              setBanner(`Đã craft Secret Armor cho ${islItem.name}!`);
+              persistAll();
+              renderUI();
+            }
+          });
+
+          card.querySelector(".btn-craft-glove")!.addEventListener("click", () => {
+            if (p.secretShards >= SECRET_SHARD_COST && !g.secretGlove) {
+              p.secretShards -= SECRET_SHARD_COST;
+              g.secretGlove = true;
+              setBanner(`Đã craft Secret Glove cho ${islItem.name}!`);
+              persistAll();
+              renderUI();
+            }
+          });
+
+          gearGrid.appendChild(card);
         });
       }
 
-      // 118 phương trình
-      const catGrid = document.getElementById("catalogGrid");
-      if (catGrid) {
-        const cq = ((document.getElementById("catalogSearch") as HTMLInputElement | null)?.value || "").trim().toLowerCase();
-        catGrid.innerHTML = "";
-        ELEMENTS.filter(e => !cq || String(e.z) === cq || e.sym.toLowerCase().includes(cq)).slice(0, 48).forEach(e => {
-          const c = document.createElement("div");
-          c.className = "card";
-          c.innerHTML = `<div class="row"><strong>Z=${e.z} • ${e.sym}</strong><span class="tag">Kho: ${p.inventory[e.sym] || 0}/${e.costQty}</span></div>
-            <div class="muted" style="margin:6px 0;">${e.equation}</div>
-            <button class="btn btn-primary">Chọn Trong Đấu Trường</button>`;
-          c.querySelector("button")!.addEventListener("click", () => { p.selectedEqSym = e.sym; activeTab = "battle"; saveData(); render(); });
-          catGrid.appendChild(c);
+      // All 118 Chemical Equations Catalog
+      const eqCatGrid = document.getElementById("equationsCatalogGrid");
+      if (eqCatGrid) {
+        const catQ = ((document.getElementById("txtEqCatalogSearch") as HTMLInputElement | null)?.value || "").trim().toLowerCase();
+        const matches = ELEMENTS.filter(
+          (e) =>
+            !catQ ||
+            String(e.z) === catQ ||
+            e.sym.toLowerCase().includes(catQ) ||
+            e.name.toLowerCase().includes(catQ) ||
+            e.equation.toLowerCase().includes(catQ) ||
+            e.reactionName.toLowerCase().includes(catQ)
+        );
+        setText("lblEqCatalogCount", `Tổng: ${ELEMENTS.length} phương trình nguyên tố (Z = 1..118) • Khớp: ${matches.length} phương trình (hiển thị 40/lần)`);
+        eqCatGrid.innerHTML = "";
+        matches.slice(0, 40).forEach((e) => {
+          const isWeak = es.weaknesses.includes(e.sym);
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="flex-row">
+              <strong>Z=${e.z} • ${e.sym} (${e.name})</strong>
+              <span class="chip ${isWeak ? "chip-weak" : ""}">${isWeak ? "Điểm Yếu x1.75 • " : ""}Kho: ${p.inventory[e.sym] || 0}/${e.costQty}</span>
+            </div>
+            <div style="font-weight:700;font-size:12px;margin:6px 0 2px;">${e.equation}</div>
+            <div class="muted" style="margin-bottom:8px;">${e.reactionName} • Đảo ${e.islandId} (${e.rarity})</div>
+            <button type="button" class="btn btn-primary">Chọn Trong Đấu Trường</button>
+          `;
+          card.querySelector("button")!.addEventListener("click", () => {
+            p.selectedEqSymbol = e.sym;
+            currentTab = "battle";
+            persistAll();
+            renderUI();
+          });
+          eqCatGrid.appendChild(card);
         });
       }
 
-      // Ngân hàng 1.000 câu
-      const bankList = document.getElementById("bankList");
-      if (bankList) {
-        const bq = ((document.getElementById("bankSearch") as HTMLInputElement | null)?.value || "").trim().toLowerCase();
-        const bt = (document.getElementById("bankTopic") as HTMLSelectElement | null)?.value || "ALL";
-        const match = QUESTIONS.filter(x => (bt === "ALL" || x.topic === bt) && (!bq || x.q.toLowerCase().includes(bq)));
-        setText("bankInfo", `Tổng: ${QUESTIONS.length} câu • Khớp: ${match.length} câu (hiện 30 câu/lần)`);
-        bankList.innerHTML = "";
-        match.slice(0, 30).forEach(x => {
-          const c = document.createElement("div");
-          c.className = "card";
-          c.innerHTML = `<div style="font-weight:700;font-size:12px;">${x.q}</div><div class="muted" style="margin-top:4px;">Đáp án: ${x.opts[x.ans]}</div>`;
-          bankList.appendChild(c);
+      // 1,020 Questions Bank (Grades 6 - 10, Đề Trường -> Đề Olympic)
+      const gradePills = document.getElementById("bankGradeQuickPills");
+      if (gradePills) {
+        gradePills.innerHTML = "";
+        const pillItems: { label: string; val: "ALL" | GradeLevel }[] = [
+          { label: "Tất cả (1.020)", val: "ALL" },
+          { label: "Lớp 6 (204)", val: 6 },
+          { label: "Lớp 7 (204)", val: 7 },
+          { label: "Lớp 8 (204)", val: 8 },
+          { label: "Lớp 9 (204)", val: 9 },
+          { label: "Lớp 10 (204)", val: 10 },
+        ];
+        pillItems.forEach((item) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `btn ${bankGradeFilter === item.val ? "btn-primary" : ""}`;
+          b.textContent = item.label;
+          b.addEventListener("click", () => {
+            bankGradeFilter = item.val;
+            const selGrade = document.getElementById("selBankGrade") as HTMLSelectElement | null;
+            if (selGrade) selGrade.value = String(item.val);
+            renderUI();
+          });
+          gradePills.appendChild(b);
+        });
+      }
+
+      const bankGrid = document.getElementById("bankQuestionsGrid");
+      if (bankGrid) {
+        const bQuery = ((document.getElementById("txtBankSearch") as HTMLInputElement | null)?.value || "").trim().toLowerCase();
+        const bTier = (document.getElementById("selBankExamTier") as HTMLSelectElement | null)?.value || "ALL";
+        const bTopic = (document.getElementById("selBankTopic") as HTMLSelectElement | null)?.value || "ALL";
+        const filtered = QUESTION_BANK.filter(
+          (qItem) =>
+            (bankGradeFilter === "ALL" || qItem.grade === bankGradeFilter) &&
+            (bTier === "ALL" || qItem.examTier === bTier) &&
+            (bTopic === "ALL" || qItem.topic === bTopic) &&
+            (!bQuery ||
+              qItem.question.toLowerCase().includes(bQuery) ||
+              qItem.examTier.toLowerCase().includes(bQuery) ||
+              qItem.explanation.toLowerCase().includes(bQuery) ||
+              `lớp ${qItem.grade}`.includes(bQuery))
+        );
+        setText("lblBankSummary", `Tổng: ${QUESTION_BANK.length} câu (Lớp 6–10 • Đề Trường → Đề Olympic) • Khớp: ${filtered.length} câu (hiển thị 30 câu/lần)`);
+        bankGrid.innerHTML = "";
+        const letters = ["A", "B", "C", "D"];
+        filtered.slice(0, 30).forEach((qItem) => {
+          const chosen = bankAnswers[qItem.id];
+          const answered = typeof chosen === "number";
+          const correct = answered && chosen === qItem.answerIndex;
+
+          const card = document.createElement("div");
+          card.className = "card";
+          const optsHtml = qItem.options
+            .map((optText, idx) => {
+              const cls = chosen === idx ? (idx === qItem.answerIndex ? "btn-good" : "btn-warn") : "";
+              return `<button type="button" class="btn ${cls}" data-opt="${idx}" style="text-align:left;">${letters[idx]}. ${optText}</button>`;
+            })
+            .join("");
+
+          const feedbackHtml = answered
+            ? `<div style="margin-top:6px;font-size:12px;font-weight:700;color:${correct ? "#4ade80" : "#fbbf24"};">
+                ${correct ? "✓ Chính xác!" : `✗ Chưa đúng — Đáp án ${letters[qItem.answerIndex]}`} • ${qItem.explanation}
+              </div>`
+            : `<div class="muted" style="margin-top:6px;">Chọn A / B / C / D để kiểm tra đáp án &amp; giải thích.</div>`;
+
+          card.innerHTML = `
+            <div class="flex-row" style="margin-bottom:6px;">
+              <span class="chip">Lớp ${qItem.grade} • ${qItem.examTier} • #${qItem.id}</span>
+              <span class="chip">${qItem.topic}</span>
+            </div>
+            <div style="font-weight:700;font-size:12px;margin-bottom:6px;">${qItem.question}</div>
+            <div class="pill-row">${optsHtml}</div>
+            ${feedbackHtml}
+          `;
+
+          card.querySelectorAll("button[data-opt]").forEach((optBtn) => {
+            optBtn.addEventListener("click", () => {
+              const optIdx = parseInt((optBtn as HTMLElement).dataset.opt || "0", 10);
+              bankAnswers[qItem.id] = optIdx;
+              renderUI();
+            });
+          });
+
+          bankGrid.appendChild(card);
         });
       }
     }
 
-    function init() {
+    function bootApp() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) profiles = JSON.parse(raw);
-        const u = localStorage.getItem(USER_KEY);
-        if (u && profiles[u]) currentUser = u;
-      } catch {}
-      if (!profiles[currentUser]) profiles[currentUser] = makeProfile(currentUser);
-      playerHp = getPlayerStats(getP()).maxHp;
-      syncEnemy(getP());
-      saveData();
+        const rawProfiles = localStorage.getItem(STORAGE_PROFILES_KEY);
+        if (rawProfiles) {
+          const parsed = JSON.parse(rawProfiles);
+          if (parsed && typeof parsed === "object") profiles = parsed;
+        }
+        const savedUser = localStorage.getItem(STORAGE_ACTIVE_USER_KEY);
+        if (savedUser && profiles[savedUser]) {
+          currentUser = savedUser;
+        }
+      } catch {
+        // Fallback when localStorage is unavailable
+      }
 
-      document.querySelectorAll(".tab").forEach(t => {
-        t.addEventListener("click", () => { activeTab = (t as HTMLElement).dataset.tab as TabId; render(); });
+      if (!profiles[currentUser]) {
+        profiles[currentUser] = createProfile(currentUser);
+      }
+
+      playerHp = calcPlayerStats(activeProfile()).maxHp;
+      resetEnemyHp(activeProfile());
+      persistAll();
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentTab = (btn as HTMLElement).dataset.tab as TabId;
+          renderUI();
+        });
       });
 
-      const txtU = document.getElementById("txtUsername") as HTMLInputElement | null;
-      if (txtU) txtU.value = currentUser;
+      const txtAcc = document.getElementById("txtAccountName") as HTMLInputElement | null;
+      if (txtAcc) txtAcc.value = currentUser;
 
-      document.getElementById("btnLogin")?.addEventListener("click", () => {
-        const name = (txtU?.value || "").trim() || currentUser || "Creator";
-        if (!profiles[name]) profiles[name] = makeProfile(name);
-        currentUser = name;
-        playerHp = getPlayerStats(getP()).maxHp;
-        syncEnemy(getP());
-        addLog(`Đăng nhập: ${name}`);
-        saveData();
-        showToast(`Đã vào tài khoản "${name}".`);
-        render();
+      document.getElementById("btnLogIn")?.addEventListener("click", () => {
+        const target = (txtAcc?.value || "").trim() || currentUser || "Creator";
+        if (!profiles[target]) {
+          profiles[target] = createProfile(target);
+        }
+        currentUser = target;
+        playerHp = calcPlayerStats(activeProfile()).maxHp;
+        resetEnemyHp(activeProfile());
+        pushCombatLog(`Đã đăng nhập tài khoản ${target}.`);
+        persistAll();
+        setBanner(`Đã đăng nhập tài khoản "${target}".`);
+        renderUI();
       });
 
       document.getElementById("btnRegister")?.addEventListener("click", () => {
-        const rawName = (txtU?.value || "").trim();
-        const name = rawName || `Player_${Object.keys(profiles).length + 1}`;
-        profiles[name] = makeProfile(name);
-        currentUser = name;
-        playerHp = getPlayerStats(getP()).maxHp;
-        syncEnemy(getP());
-        addLog(`Đăng ký tài khoản mới: ${name}`);
-        saveData();
-        showToast(`Đã tạo tài khoản "${name}".`);
-        render();
+        const typed = (txtAcc?.value || "").trim();
+        const created = typed || `Player_${Object.keys(profiles).length + 1}`;
+        profiles[created] = createProfile(created);
+        currentUser = created;
+        if (txtAcc) txtAcc.value = created;
+        playerHp = calcPlayerStats(activeProfile()).maxHp;
+        resetEnemyHp(activeProfile());
+        pushCombatLog(`Đã đăng ký tài khoản mới ${created}.`);
+        persistAll();
+        setBanner(`Đã tạo và chuyển sang tài khoản "${created}".`);
+        renderUI();
       });
 
-      document.getElementById("goGatherBtn")?.addEventListener("click", () => { activeTab = "gather"; render(); });
-      document.getElementById("goBattleBtn")?.addEventListener("click", () => { activeTab = "battle"; render(); });
-      document.getElementById("resetWaveBtn")?.addEventListener("click", () => { const p = getP(); p.waveIndex = 1; syncEnemy(p); saveData(); render(); });
-      document.getElementById("atkBasic")?.addEventListener("click", () => attack("basic"));
-      document.getElementById("atkSkill")?.addEventListener("click", () => attack("skill"));
-      document.getElementById("atkUlt")?.addEventListener("click", () => attack("ult"));
-      document.getElementById("atkEq")?.addEventListener("click", () => attack("equation"));
+      document.getElementById("btnToGather")?.addEventListener("click", () => {
+        currentTab = "gather";
+        renderUI();
+      });
+      document.getElementById("btnToBattle")?.addEventListener("click", () => {
+        currentTab = "battle";
+        renderUI();
+      });
+      document.getElementById("btnResetWave")?.addEventListener("click", () => {
+        const p = activeProfile();
+        p.waveIndex = 1;
+        resetEnemyHp(p);
+        persistAll();
+        renderUI();
+      });
 
-      document.getElementById("eqSearch")?.addEventListener("input", () => render());
-      document.getElementById("eqSelect")?.addEventListener("change", (e) => { getP().selectedEqSym = (e.target as HTMLSelectElement).value; saveData(); render(); });
+      document.getElementById("btnAtkBasic")?.addEventListener("click", () => executeAttack("basic"));
+      document.getElementById("btnAtkSkill")?.addEventListener("click", () => executeAttack("skill"));
+      document.getElementById("btnAtkUlt")?.addEventListener("click", () => executeAttack("ult"));
+      document.getElementById("btnAtkEquation")?.addEventListener("click", () => executeAttack("equation"));
 
-      document.getElementById("gatherBtn")?.addEventListener("click", () => {
-        const p = getP();
-        const isl = ISLANDS.find(x => x.id === p.selectedIslandId) || ISLANDS[0];
-        if (!isIslandOpen(p, isl.id)) { showToast(`Phải hạ Boss Đảo ${isl.id - 1} trước.`); return; }
-        const n = Math.max(1, parseInt((document.getElementById("gatherQty") as HTMLSelectElement | null)?.value || "1", 10) || 1);
-        const pool = ELEMENTS.filter(x => x.islandId === isl.id);
-        const map: Record<string, number> = {};
-        for (let i = 0; i < n; i++) {
-          let pick = pool[Math.floor(Math.random() * pool.length)];
-          if (isl.rarity === "Ultimate" && Math.random() > 0.001) {
-            const fb = ELEMENTS.filter(x => x.islandId === 1);
-            pick = fb[Math.floor(Math.random() * fb.length)];
-          }
-          p.inventory[pick.sym] = (p.inventory[pick.sym] || 0) + 1;
-          map[pick.sym] = (map[pick.sym] || 0) + 1;
+      document.getElementById("txtEqFilter")?.addEventListener("input", () => renderUI());
+      document.getElementById("selEqSymbol")?.addEventListener("change", (ev) => {
+        activeProfile().selectedEqSymbol = (ev.target as HTMLSelectElement).value;
+        persistAll();
+        renderUI();
+      });
+
+      document.getElementById("btnGatherElements")?.addEventListener("click", () => {
+        const p = activeProfile();
+        const isl = ISLANDS.find((x) => x.id === p.selectedIslandId) || ISLANDS[0];
+        if (!canEnterIsland(p, isl.id)) {
+          setBanner(`Phải hạ Boss Đảo ${isl.id - 1} trước khi thu thập ở ${isl.name}.`);
+          return;
         }
-        addLog(`Thu thập ${isl.name}: ${Object.entries(map).map(([k, v]) => `${k}+${v}`).join(", ")}`);
-        saveData();
-        render();
+        const qty = Math.max(1, parseInt((document.getElementById("selGatherCount") as HTMLSelectElement | null)?.value || "1", 10) || 1);
+        const pool = ELEMENTS.filter((x) => x.islandId === isl.id);
+        const tally: Record<string, number> = {};
+        for (let i = 0; i < qty; i++) {
+          let chosen = pool[Math.floor(Math.random() * pool.length)];
+          if (isl.rarity === "Ultimate" && Math.random() > 0.001) {
+            const commonPool = ELEMENTS.filter((x) => x.islandId === 1);
+            chosen = commonPool[Math.floor(Math.random() * commonPool.length)];
+          }
+          p.inventory[chosen.sym] = (p.inventory[chosen.sym] || 0) + 1;
+          tally[chosen.sym] = (tally[chosen.sym] || 0) + 1;
+        }
+        const summary = Object.entries(tally)
+          .map(([k, v]) => `${k}+${v}`)
+          .join(", ");
+        pushCombatLog(`Thu thập ${isl.name}: ${summary}`);
+        setBanner(`Đã thu thập ${qty} nguyên tố tại ${isl.name} (${summary}).`);
+        persistAll();
+        renderUI();
       });
 
-      document.getElementById("elSearch")?.addEventListener("input", () => render());
-      document.getElementById("catalogSearch")?.addEventListener("input", () => render());
-      document.getElementById("bankSearch")?.addEventListener("input", () => render());
-      document.getElementById("bankTopic")?.addEventListener("change", () => render());
+      document.getElementById("txtInvFilter")?.addEventListener("input", () => renderUI());
+      document.getElementById("txtEqCatalogSearch")?.addEventListener("input", () => renderUI());
+      document.getElementById("txtBankSearch")?.addEventListener("input", () => renderUI());
+      document.getElementById("selBankExamTier")?.addEventListener("change", () => renderUI());
+      document.getElementById("selBankTopic")?.addEventListener("change", () => renderUI());
+      document.getElementById("selBankGrade")?.addEventListener("change", (ev) => {
+        const val = (ev.target as HTMLSelectElement).value;
+        bankGradeFilter = val === "ALL" ? "ALL" : (parseInt(val, 10) as GradeLevel);
+        renderUI();
+      });
 
-      render();
+      renderUI();
     }
 
-    init();
+    bootApp();
   </script>
+
+  <!-- TypeScript Transpiler & Source Copy Bridge -->
   <script>
     (function () {
-      const tsNode = document.getElementById("ts-program");
-      const codeBox = document.getElementById("tsSourceCode");
-      if (!tsNode) return;
-      const source = tsNode.textContent || "";
-      if (codeBox) codeBox.textContent = source.trim();
+      const sourceNode = document.getElementById("ts-game-source");
+      const codePre = document.getElementById("preTsSource");
+      const copyBtn = document.getElementById("btnCopyTsSource");
+      const bannerEl = document.getElementById("statusBanner");
 
-      const copyBtn = document.getElementById("copyTsBtn");
+      if (!sourceNode) return;
+      const rawTs = (sourceNode.textContent || "").trim();
+
+      if (codePre) {
+        codePre.textContent = rawTs;
+      }
+
       if (copyBtn) {
-        copyBtn.addEventListener("click", () => {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(source.trim()).then(() => {
-              const t = document.getElementById("toastBar");
-              if (t) { t.textContent = "Đã sao chép mã nguồn TypeScript."; t.classList.add("show"); }
-            }).catch(() => {});
+        copyBtn.addEventListener("click", function () {
+          let copied = false;
+          try {
+            const tempArea = document.createElement("textarea");
+            tempArea.value = rawTs;
+            tempArea.setAttribute("readonly", "");
+            tempArea.style.position = "fixed";
+            tempArea.style.opacity = "0";
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            copied = document.execCommand("copy");
+            document.body.removeChild(tempArea);
+          } catch {
+            copied = false;
+          }
+
+          if (bannerEl) {
+            bannerEl.textContent = copied
+              ? "Đã sao chép mã nguồn TypeScript vào clipboard."
+              : "Không thể sao chép tự động, bạn có thể bôi đen trực tiếp trong khung mã .TS.";
+            bannerEl.classList.add("visible");
           }
         });
       }
 
-      if (window.ts && typeof window.ts.transpileModule === "function") {
-        const out = window.ts.transpileModule(source, {
-          compilerOptions: { target: window.ts.ScriptTarget.ES2020, module: window.ts.ModuleKind.None }
-        });
-        const runner = document.createElement("script");
-        runner.textContent = out.outputText;
-        document.body.appendChild(runner);
+      try {
+        if (window.ts && typeof window.ts.transpileModule === "function") {
+          const compiled = window.ts.transpileModule(rawTs, {
+            compilerOptions: {
+              target: window.ts.ScriptTarget.ES2020,
+              module: window.ts.ModuleKind.None,
+              strict: false,
+            },
+          });
+          const scriptTag = document.createElement("script");
+          scriptTag.textContent = compiled.outputText;
+          document.body.appendChild(scriptTag);
+        } else if (bannerEl) {
+          bannerEl.textContent = "Đang chạy chế độ tương thích trình duyệt.";
+          bannerEl.classList.add("visible");
+        }
+      } catch (err) {
+        if (bannerEl) {
+          bannerEl.textContent = "Có lỗi khi biên dịch TypeScript: " + (err && err.message ? err.message : String(err));
+          bannerEl.classList.add("visible");
+        }
       }
     })();
   </script>
 </body>
 </html>
+```
